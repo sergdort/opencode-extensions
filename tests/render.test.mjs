@@ -23,6 +23,8 @@ const expectedNames = [
   ...skills.map(n => `claude/commands/${n}.md`),
   ...['developer', 'oracle', 'contrarian'].map(n => `claude/agents/${n}.md`),
   ...solReview,
+  'claude/commands/cross-review.md',
+  'claude/agents/fable-reviewer.md',
 ].sort();
 
 test('complete native inventory, deterministic rendering and policy invariants', () => {
@@ -68,7 +70,7 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.match(files[name], /No findings is a valid outcome/);
   }
   for (const text of Object.values(files)) assert.doesNotMatch(text, /decision-brief\.md|\$architect|\/start-work/);
-  const claudeAgents = Object.fromEntries(['developer', 'oracle', 'contrarian', ...reviewers]
+  const claudeAgents = Object.fromEntries(['developer', 'oracle', 'contrarian', ...reviewers, 'fable-reviewer']
     .map(n => [n, frontmatter(files[`claude/agents/${n}.md`])]));
   for (const [name, meta] of Object.entries(claudeAgents)) {
     assert.equal(meta.name, name);
@@ -78,6 +80,7 @@ test('complete native inventory, deterministic rendering and policy invariants',
     'developer': ['claude-sonnet-5-5', 'high'],
     'oracle': ['claude-fable-5-2', 'high'], 'contrarian': ['gpt-6.2-astra(xhigh)', undefined],
     'sol-reviewer': ['gpt-6.2-sol(high)', undefined], 'astra-reviewer': ['gpt-6.2-astra(high)', undefined],
+    'fable-reviewer': ['claude-fable-5-2', 'high'],
   });
   for (const name of ['opencode/commands/sol-review.md', 'claude/commands/sol-review.md']) {
     assert.match(files[name], /Dispatch `sol-reviewer` and `astra-reviewer` in parallel/);
@@ -86,6 +89,20 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.match(files[name], /Do not commit or push/);
   }
   assert.equal(frontmatter(files['opencode/commands/sol-review.md']).agent, undefined);
+  const cross = files['claude/commands/cross-review.md'];
+  assert.equal(frontmatter(cross)['disable-model-invocation'], true);
+  assert.match(cross, /`fable-reviewer`: dispatch it with the brief/);
+  assert.match(cross, /model `gemini-4-neon`, and options `\{ "thought_level": "high" \}`/);
+  assert.match(cross, /You are Neon Reviewer/);
+  assert.match(cross, /\nN1 \[blocker\|should\|nit\]/);
+  assert.match(cross, /Start Neon Reviewer with a new `delegate_task`/);
+  assert.match(cross, /Do not substitute another provider, model, level/);
+  assert.match(cross, /Do not commit or push/);
+  {
+    const text = files['claude/agents/fable-reviewer.md'];
+    assert.match(text, /You are Fable Reviewer/);
+    assert.match(text, /\nF1 \[blocker\|should\|nit\]/);
+  }
   for (const [name, prefix] of [['sol-reviewer', 'S'], ['astra-reviewer', 'A']]) {
     for (const harness of ['opencode', 'claude']) {
       const text = files[`${harness}/agents/${name}.md`];

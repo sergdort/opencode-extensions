@@ -59,6 +59,7 @@ Use the harness's normal agent (`build` in OpenCode, the main thread in Codex an
 | Delegate agreed work to a Developer and review it in this session | `/delegate` | `$delegate` | `/delegate` |
 | Ask Oracle and Contrarian in parallel and judge their views | `/council` | `$council` | `/council` |
 | Bug review loop with Sol and Astra in parallel: review, fix, re-check once | `/sol-review` | - | `/sol-review` |
+| Same bug review loop with Fable and Gemini 4 Neon in parallel (Neon through T3 Code) | - | - | `/cross-review` |
 | Plain-language restatement | `/bro` | `$bro` | `/bro` |
 | Handoff | `/handoff` | `$handoff` | `/handoff` |
 | Independent implementation review | Optional `/review-work` via `review` | `$review-work` via `oracle` | `/review-work` via `oracle` |

@@ -13,6 +13,7 @@ Subagents (`~/.claude/agents/`):
 | `contrarian` | `gpt-6.2-astra(xhigh)` | suffix | Adversarial challenge to one decision |
 | `sol-reviewer` | `gpt-6.2-sol(high)` | suffix | Correctness review for `/sol-review` |
 | `astra-reviewer` | `gpt-6.2-astra(high)` | suffix | Same correctness review on Astra, in parallel with `sol-reviewer` |
+| `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 
 Commands (`~/.claude/commands/`). They run in the main session:
 
@@ -22,6 +23,7 @@ Commands (`~/.claude/commands/`). They run in the main session:
 | `/delegate [notes]` | Dispatch a Developer, review the diff in this session, direct corrections |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
 | `/sol-review [git-base-or-range] [notes]` | Ask `sol-reviewer` and `astra-reviewer` in parallel to find bugs in the current change, fix agreed findings, and re-check once |
+| `/cross-review [git-base-or-range] [notes]` | Same review loop with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
 | `/bro` | Restate the last reply in plain language |
 | `/handoff [focus]` | Write repo-local handoff documents |
@@ -81,15 +83,26 @@ Known effects:
 - Claude Code warns that it does not recognize the GPT model IDs and assumes a 200k context window. Through Codex OAuth the real windows are larger (272k for Astra, 500k for Sol), so the assumption is safe and you need not configure anything.
 - If the proxy's Claude login expires, every Claude model, including the main session, returns `503 auth_unavailable`. Log in again in CLIProxyAPI.
 
-Without the proxy, `developer` and `oracle` still work and the GPT agents fail to dispatch. `/delegate` reports the failure and does not substitute another role.
+Without the proxy, `developer`, `oracle`, and `fable-reviewer` still work and the GPT agents fail to dispatch. `/delegate` reports the failure and does not substitute another role.
+
+## Run /cross-review in T3 Code
+
+`/cross-review` runs two reviewers from different vendors in parallel. `fable-reviewer` is a Claude Code subagent. Neon Reviewer is a T3 Code child task: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code but not CLIProxyAPI:
+
+- Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
+- Options: `thought_level` `high`.
+- Checkout: the shared checkout, so the reviewer reads uncommitted and untracked files. Do not edit those files while the review runs.
+- Brief: the command sends the correctness reviewer role with the brief, because the child has no installed agent.
+
+Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open findings. If T3 Code or the Neon model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
 
 ## Model And Effort Defaults
 
-Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged.
+Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry keeps its Neon model and `thought_level` in the same file.
 
 - Claude agents use Claude Code's `effort` field.
 - GPT agents put the effort in a `(level)` suffix. CLIProxyAPI reads the suffix, and it overrides any effort in the request body. The agents therefore omit `effort`.
-- Run the main session on Opus. Fable runs only in short `oracle` bursts.
+- Run the main session on Opus. Fable runs only in short `oracle` and `fable-reviewer` bursts.
 
 To change a model, edit the manifest entry, rerun the helper, and review the golden diff (`npm run snapshots:update`). Installed agents are symlinks, so do not edit them in place.
 
@@ -97,7 +110,7 @@ To change a model, edit the manifest entry, rerun the helper, and review the gol
 
 - Subagents do not see the parent conversation. The command passes a short brief with the outcome, constraints, paths, and expected proof.
 - `/delegate` resumes the same Developer for corrections when the session supports follow-up messages to an agent. Otherwise it starts a fresh Developer with the current diff and open findings.
-- Developers may use the built-in `Explore` subagent for discovery. Oracle, Contrarian, Sol Reviewer, and Astra Reviewer do not start subagents.
+- Developers may use the built-in `Explore` subagent for discovery. Oracle, Contrarian, and the review agents do not start subagents.
 - Plan mode stays authoritative. `/delegate` asks you to leave plan mode first.
 
 ## Migrating From The Ticket Workflow

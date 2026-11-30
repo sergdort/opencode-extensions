@@ -64,6 +64,22 @@ const claudeEntries = [
       : { description, "disable-model-invocation": true },
     "legacy": name === "handoff" ? "claude/commands/handoff.md" : null,
   })),
+  // Neon Reviewer is a T3 Code child task, not a Claude Code subagent, so the command carries its role and target.
+  {
+    "harness": "claude",
+    "output": "claude/commands/cross-review.md",
+    "template": "templates/claude/commands/cross-review.md.njk",
+    "metadata": {
+      "description": "Review the current change for bugs with fable-reviewer and Gemini 4 Neon through T3 Code in parallel, fix agreed findings, and re-check once",
+      "argument-hint": "[git-base-or-range] [notes]",
+      "disable-model-invocation": true
+    },
+    "context": {
+      "reviewer": { "name": "Neon Reviewer", "prefix": "N" },
+      "neon": { "model": "gemini-4-neon", "option": "thought_level", "level": "high" }
+    },
+    "required": ["reviewer", "neon"]
+  },
   {
     "harness": "claude",
     "output": "claude/agents/developer.md",
@@ -121,6 +137,19 @@ const claudeEntries = [
       "model": "gpt-6.2-astra(high)"
     },
     "context": { "reviewer": { "name": "Astra Reviewer", "prefix": "A" } },
+    "required": ["reviewer"]
+  },
+  {
+    "harness": "claude",
+    "output": "claude/agents/fable-reviewer.md",
+    "template": "templates/claude/agents/fable-reviewer.md.njk",
+    "metadata": {
+      "name": "fable-reviewer",
+      "description": "Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Fable beside a Gemini 4 Neon reviewer. Use only through /cross-review or when the user asks for a Fable review; not for design review.",
+      "model": "claude-fable-5-2",
+      "effort": "high"
+    },
+    "context": { "reviewer": { "name": "Fable Reviewer", "prefix": "F" } },
     "required": ["reviewer"]
   },
 ];

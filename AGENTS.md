@@ -24,7 +24,7 @@ OpenCode packages live under `opencode/`:
 The Claude Code package lives under `claude/`:
 
 - `claude/link-global.sh`: opt-in global symlink helper for the core Claude Code setup, with an explicit optional Librarian flag.
-- `generated/current/claude/agents/` + `generated/current/claude/commands/`: Developer, Oracle, Contrarian, Sol Reviewer, and Astra Reviewer subagents, and the shared workflow and utility commands.
+- `generated/current/claude/agents/` + `generated/current/claude/commands/`: Developer, Oracle, Contrarian, Sol Reviewer, Astra Reviewer, and Fable Reviewer subagents, and the shared workflow and utility commands.
 - `claude/agents/github-librarian.md` + `claude/commands/github-librarian.md`: optional GitHub research agent and command.
 - `claude/README.md`: install, CLIProxyAPI launch, models, execution notes, and migration from the retired ticket workflow.
 
@@ -74,10 +74,11 @@ Shared skills live under `skills/`:
 
 ## File Conventions — Claude Code (`claude/`)
 
-- Core subagents are generated into `generated/current/claude/agents/*.md` with `name`, `description`, and `model` frontmatter, plus `effort` for Claude models. Do not add `tools`: subagents inherit all tools, including skills and MCP tools. The `description` drives automatic delegation — keep it precise about when the agent should and should not be invoked. Oracle, Contrarian, Sol Reviewer, and Astra Reviewer stay advisory through their prompts: they do not change the caller's work, but may use scratch worktrees for experiments.
+- Core subagents are generated into `generated/current/claude/agents/*.md` with `name`, `description`, and `model` frontmatter, plus `effort` for Claude models. Do not add `tools`: subagents inherit all tools, including skills and MCP tools. The `description` drives automatic delegation — keep it precise about when the agent should and should not be invoked. Oracle, Contrarian, Sol Reviewer, Astra Reviewer, and Fable Reviewer stay advisory through their prompts: they do not change the caller's work, but may use scratch worktrees for experiments.
 - GPT-backed agents need Claude Code to run through CLIProxyAPI. Put their effort in the model's `(level)` suffix, not in `effort`. Keep model IDs in `scripts/manifest.mjs`.
 - Core commands are generated into `generated/current/claude/commands/*.md` with `description`, optional `argument-hint`, and `disable-model-invocation: true`, so only the user can start them. They run in the main session (no `agent:` binding), so role instructions belong in the command body. Keep generated frontmatter values on single lines.
 - The shared workflow uses the conversation, Git, and the working tree, as for Codex. Do not reintroduce tickets, a required plan file, or hidden session state. A missing or unreachable subagent is reported, not substituted.
+- `/cross-review` runs `fable-reviewer` as a Claude Code subagent and Neon Reviewer through T3 Code's `delegate_task`. The command carries the Neon reviewer role, and the manifest entry carries the Neon model and `thought_level`.
 - Keep the Librarian in `claude/agents/` and `claude/commands/` outside generation.
 - Keep `claude/README.md` in sync when changing agents, commands, models, or proxy requirements — it is the package's contract. Remind users to restart Claude Code after changing agents or commands.
 
@@ -117,7 +118,7 @@ Shared skills live under `skills/`:
 
 - Make the smallest correct change.
 - Preserve the repo's copy-based, reversible setup style.
-- Keep prompts direct, operational, and scoped to what the agent or command owns. The shared OpenCode/Codex workflow is intentionally lightweight: the user's normal agent keeps intent, delegation is opt-in, the implementation route is revised by building and integrating, and review and verification stay proportional to real uncertainty and impact. Do not reintroduce required plan templates, architecture tables, behavior IDs, verdict schemas, acceptance ledgers, or automatic review gates. The one exception is `/sol-review` (OpenCode and Claude Code only): its severity labels, verdict line, and finding list stay inside that manual command and the conversation.
+- Keep prompts direct, operational, and scoped to what the agent or command owns. The shared OpenCode/Codex workflow is intentionally lightweight: the user's normal agent keeps intent, delegation is opt-in, the implementation route is revised by building and integrating, and review and verification stay proportional to real uncertainty and impact. Do not reintroduce required plan templates, architecture tables, behavior IDs, verdict schemas, acceptance ledgers, or automatic review gates. The exceptions are `/sol-review` (OpenCode and Claude Code only) and `/cross-review` (Claude Code only; its Neon reviewer needs T3 Code): their severity labels, verdict line, and finding list stay inside those manual commands and the conversation.
 - Do not add backward-compatibility layers unless there is a concrete need.
 - Avoid duplicating detailed package docs in multiple places; use root guidance for repo-wide rules and package READMEs for package-specific details.
 - Keep files ASCII unless an existing file already needs non-ASCII.
