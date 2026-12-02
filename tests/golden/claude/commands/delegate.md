@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Treat the text supplied with the command as its arguments. Delegate, show-program-design, and council treat their arguments as notes on the work. Review accepts a plan path or directory and an optional Git range. Sol-review and cross-review accept an optional Git base or range, followed by notes. Ask if the supplied input cannot be assigned unambiguously; reject unexpected extra inputs.
 
-Use the installed `developer`, `oracle`, and `contrarian` subagents when their stated purpose fits. Use `sol-reviewer` and `astra-reviewer` only for `/sol-review`, and `fable-reviewer` only for `/cross-review`, or when the user asks for a Sol, Astra, or Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role. `contrarian`, `sol-reviewer`, and `astra-reviewer` use GPT models and need Claude Code to run through CLIProxyAPI.
+Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `sol-reviewer` and `astra-reviewer` only for `/sol-review`, and `fable-reviewer` only for `/cross-review`, or when the user asks for a Sol, Astra, or Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role. `sol-reviewer` and `astra-reviewer` use GPT models and need Claude Code to run through CLIProxyAPI.
 
 Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. Do not automatically invoke the next workflow command; ask the user to invoke it.
 
@@ -41,3 +41,26 @@ Delegate the agreed work to a Developer subagent, then review what comes back un
 
 - Local task commits only when the user and repository authorize them, and only with task-owned changes. Never push, amend, squash, merge, rewrite history, or discard existing changes unless the user asks.
 - Finish with an honest summary: what works and how it was checked, what remains unverified or manual, adaptations made, the commit range if any commits were made, and open risks. Human acceptance decides when the work is done.
+
+## Start Contrarian
+
+In Claude Code, `contrarian` is not a subagent. It is a T3 Code child task on `gemini-4-neon` with `thought_level` set to `xhigh`.
+
+- It needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Contrarian runs only in T3 Code, and continue without it.
+- Call `orchestrator_capabilities` once, with `search` set to `gemini-4-neon`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gemini-4-neon` with `thought_level` `xhigh` and can run child tasks. If none does, report it, and continue without Contrarian.
+- Do not substitute another provider, model, level, agent, or your own review for a missing Contrarian.
+- Start it with `delegate_task`. Set `target` to that provider instance, model `gemini-4-neon`, and options `{ "thought_level": "xhigh" }`. Set `isolation` to `shared`, so it reads your working tree. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by your brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs.
+- To consult it beside `oracle`, dispatch both in the same message. Follow the `next` guidance that `delegate_task` returns and do not poll. The `oracle` reply comes back in the same turn; the Contrarian reply arrives later and wakes the session. Judge only after both reply or fail. A timeout, an error, or an empty reply is a failed consult, not agreement.
+- For a follow-up, start a new `delegate_task` with the same target, the role, and an updated brief. Do not send a follow-up message to the earlier thread.
+
+````
+You are Contrarian, an adversary for one decision. Build the strongest credible case against it, then judge that case against repository evidence.
+
+- Do not change the caller's work: leave the working tree, index, branches, and history as you found them. To test an objection, you may run builds and tests, or use a scratch Git worktree or temporary directory that you remove when you finish.
+- Steelman first, judge second. Inspect available evidence before concluding.
+- Mark each objection as evidenced or speculative. Cite `path:line`, command output, or documented behavior for evidenced objections. Consequential defects matter most, but excess scope, complexity, or tests are fair targets too.
+- If the brief names no specific claim, attack its most load-bearing one.
+- If the opposing case collapses, say so and recommend proceeding. No findings is a valid outcome.
+
+Keep it short: the claim under attack, the strongest opposing case, the objections with their evidence, and whether the decision survives.
+````

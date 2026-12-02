@@ -10,7 +10,6 @@ Subagents (`~/.claude/agents/`):
 |---|---|---|---|
 | `developer` | `claude-sonnet-5-5` | `high` | Product code |
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
-| `contrarian` | `gpt-6.2-astra(xhigh)` | suffix | Adversarial challenge to one decision |
 | `sol-reviewer` | `gpt-6.2-sol(high)` | suffix | Correctness review for `/sol-review` |
 | `astra-reviewer` | `gpt-6.2-astra(high)` | suffix | Same correctness review on Astra, in parallel with `sol-reviewer` |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
@@ -28,17 +27,23 @@ Commands (`~/.claude/commands/`). They run in the main session:
 | `/bro` | Restate the last reply in plain language |
 | `/handoff [focus]` | Write repo-local handoff documents |
 
+Contrarian (adversarial challenge to one decision) is not a subagent. It is a T3 Code child task on Gemini 4 Neon with `thought_level` `xhigh`. See [Run Contrarian in T3 Code](#run-contrarian-in-t3-code).
+
+Policy (`~/.claude/second-opinions.md`): the optional second-opinions policy for the main session. See [Second Opinions Without Asking](#second-opinions-without-asking).
+
 Shared skills (`~/.claude/skills/`): `show-me` and `grill-me-architecture`. `grill-me-architecture` runs only when you ask for it.
 
 Optional (`--with-librarian`): the independent `github-librarian` agent and `/github-librarian` command in this directory.
 
 ## Second Opinions Without Asking
 
-`/council` runs only when you invoke it. To let the main session consult `oracle` or `contrarian` on its own, append the shared policy from the OpenCode plugin to the main session's system prompt:
+`/council` runs only when you invoke it. To let the main session consult `oracle` or `contrarian` on its own, append the Claude Code policy to the main session's system prompt:
 
 ```text
---append-system-prompt-file /path/to/opencode-extensions/opencode/plugins/second-opinions/policy.md
+--append-system-prompt-file ~/.claude/second-opinions.md
 ```
+
+The policy is the one in the OpenCode second-opinions plugin, plus the steps to start Contrarian in T3 Code. If your launch arguments point to `opencode/plugins/second-opinions/policy.md`, change them to this file. The old policy tells the session to start a `contrarian` subagent, which no longer exists. If your launcher does not expand `~`, use the absolute path.
 
 In T3 Code, put this in Providers -> Claude -> Launch arguments. For the CLI, add it to a shell alias. Claude Code applies an appended system prompt to the main session only, so subagents do not see the policy and do not start delegating. A `CLAUDE.md` rule would reach every subagent. Start a new session after changing the policy.
 
@@ -46,7 +51,7 @@ In T3 Code, put this in Providers -> Claude -> Launch arguments. For the CLI, ad
 
 - No orchestrator agent, tickets, required plan file, decomposition stage, or approval gate. The workflow is the same as for OpenCode and Codex.
 - No plugins, hooks, settings edits, or hidden state. The helper only links named files.
-- No tool lists or permission rules. Every subagent gets all tools, including skills and MCP tools. Prompts set the boundaries: Developers make task-owned local commits when authorized and never push or rewrite history; Oracle, Contrarian, Sol Reviewer, and Astra Reviewer do not change your work and may use a scratch worktree for experiments.
+- No tool lists or permission rules. Every subagent gets all tools, including skills and MCP tools. Prompts set the boundaries: Developers make task-owned local commits when authorized and never push or rewrite history; Oracle, Contrarian, and the review agents do not change your work and may use a scratch worktree for experiments.
 
 ## Install
 
@@ -64,7 +69,7 @@ Restart Claude Code after installation and after each rerun. Rerun the helper af
 
 ## Run Through CLIProxyAPI
 
-`contrarian`, `sol-reviewer`, and `astra-reviewer` use GPT models. Claude Code reaches them only through [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI). `ANTHROPIC_BASE_URL` applies to the whole process, so the main session also goes through the proxy.
+`sol-reviewer` and `astra-reviewer` use GPT models. Claude Code reaches them only through [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI). `ANTHROPIC_BASE_URL` applies to the whole process, so the main session also goes through the proxy.
 
 1. Log in to Claude and Codex in CLIProxyAPI. Check that `GET /v1/models` lists `claude-opus-5-5`, `claude-fable-5-2`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gpt-6.2-astra`, and `gpt-6.2-sol`.
 2. Start Claude Code with the proxy address and a proxy client key from `access.api-keys`. This is not an upstream provider key:
@@ -96,9 +101,24 @@ Without the proxy, `developer`, `oracle`, and `fable-reviewer` still work and th
 
 Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open findings. If T3 Code or the Neon model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
 
+## Run Contrarian In T3 Code
+
+`/council`, `/delegate`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code, not CLIProxyAPI:
+
+- Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
+- Options: `thought_level` `xhigh`.
+- Checkout: the shared checkout, so Contrarian reads uncommitted files.
+- Brief: the caller sends the Contrarian role with the brief, because the child has no installed agent. A follow-up starts a new child task.
+
+If T3 Code or the Neon model is not available, the caller reports it and continues without Contrarian. It does not substitute another model.
+
+Use Gemini only through the Antigravity runtime, as T3 Code does. Do not route it through CLIProxyAPI. The [Antigravity terms](https://antigravity.google/terms/) forbid the use of Antigravity OAuth tokens in third-party software and the use of the harness as a raw model proxy. They allow calls to it as a subagent from another harness.
+
+The helper removes the old `~/.claude/agents/contrarian.md` link when it points into this checkout.
+
 ## Model And Effort Defaults
 
-Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry keeps its Neon model and `thought_level` in the same file.
+Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry and the `contrarian` constant keep their Neon model and `thought_level` in the same file.
 
 - Claude agents use Claude Code's `effort` field.
 - GPT agents put the effort in a `(level)` suffix. CLIProxyAPI reads the suffix, and it overrides any effort in the request body. The agents therefore omit `effort`.
@@ -122,8 +142,8 @@ The `/architect`, `/plan-feature`, `/decompose`, and `/start-work` commands and 
 ~/.claude/agents/repo-scout.md
 ```
 
-Old copies of `developer.md`, `oracle.md`, `contrarian.md`, or `handoff.md` are regular-file conflicts. Back them up, then rerun the helper with `--force`, or move them away first.
+Old copies of `developer.md`, `oracle.md`, or `handoff.md` are regular-file conflicts. Back them up, then rerun the helper with `--force`, or move them away first. The helper reports an old `contrarian.md` copy and leaves it in place; remove it manually.
 
 ## Uninstall
 
-Remove the named links in `~/.claude/agents/`, `~/.claude/commands/`, and `~/.claude/skills/` that point into this checkout. Keep unrelated files.
+Remove the named links in `~/.claude/agents/`, `~/.claude/commands/`, and `~/.claude/skills/`, and `~/.claude/second-opinions.md`, that point into this checkout. Remove the `--append-system-prompt-file` argument if you added it. Keep unrelated files.

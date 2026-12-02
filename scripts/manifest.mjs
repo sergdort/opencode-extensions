@@ -46,6 +46,9 @@ export const mappings = {
 
 
 // Claude Code subagents send `model` verbatim. GPT models need CLIProxyAPI; the `(level)` suffix sets their effort.
+// Contrarian is a T3 Code child task on Gemini 4 Neon, not a Claude Code subagent; commands that consult it carry its role.
+const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
+const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
 const claudeEntries = [
   ...[
     ["bro", "Restate the last response in plain, concise language", null],
@@ -63,7 +66,15 @@ const claudeEntries = [
       ? { description, "argument-hint": hint, "disable-model-invocation": true }
       : { description, "disable-model-invocation": true },
     "legacy": name === "handoff" ? "claude/commands/handoff.md" : null,
+    ...(consultsContrarian.has(name) ? { "context": { contrarian }, "required": ["contrarian"] } : {}),
   })),
+  {
+    "harness": "claude",
+    "output": "claude/second-opinions.md",
+    "template": "templates/claude/second-opinions.md.njk",
+    "context": { contrarian },
+    "required": ["contrarian"]
+  },
   // Neon Reviewer is a T3 Code child task, not a Claude Code subagent, so the command carries its role and target.
   {
     "harness": "claude",
@@ -91,17 +102,6 @@ const claudeEntries = [
       "model": "claude-sonnet-5-5",
       "effort": "high"
     },
-  },
-  {
-    "harness": "claude",
-    "output": "claude/agents/contrarian.md",
-    "template": "templates/claude/agents/contrarian.md.njk",
-    "legacy": "claude/agents/contrarian.md",
-    "metadata": {
-      "name": "contrarian",
-      "description": "Adversarial challenge to one uncertain, hard-to-reverse, or consequential decision when an independent stress test is warranted. Do not use for routine review.",
-      "model": "gpt-6.2-astra(xhigh)"
-    }
   },
   {
     "harness": "claude",
@@ -397,6 +397,7 @@ export const retired = [
     ({ harness: 'claude', destination: `commands/${name}.md`, legacy: `claude/commands/${name}.md` })),
   { harness: 'claude', destination: 'agents/repo-scout.md', legacy: 'claude/agents/repo-scout.md' },
   { harness: 'claude', destination: 'agents/developer-luna.md', legacy: 'claude/agents/developer-luna.md' },
+  { harness: 'claude', destination: 'agents/contrarian.md', legacy: 'claude/agents/contrarian.md' },
   { harness: 'opencode', destination: 'agents/developer-luna.md', legacy: 'opencode/agents/architect/agents/developer-luna.md' },
   { harness: 'codex', destination: 'agents/developer_luna.toml', legacy: 'codex/agents/developer_luna.toml' },
 ];

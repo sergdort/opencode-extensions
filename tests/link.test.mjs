@@ -257,6 +257,9 @@ test('Claude Code links agents, commands, shared skills and optional Librarian; 
     symlink(path.join(root, 'claude', name), path.join(dir, name));
     return path.join(dir, name);
   });
+  const retiredContrarian = path.join(dir, 'agents/contrarian.md');
+  symlink(path.join(root, 'generated/current/claude/agents/contrarian.md'), retiredContrarian);
+  retiredLinks.push(retiredContrarian);
   const legacyDeveloper = path.join(dir, 'agents/developer.md');
   symlink(path.join(root, 'claude/agents/developer.md'), legacyDeveloper);
   const foreign = path.join(dir, 'commands/decompose.md');
@@ -265,7 +268,7 @@ test('Claude Code links agents, commands, shared skills and optional Librarian; 
   for (const destination of retiredLinks) assert.equal(fs.lstatSync(destination, { throwIfNoEntry: false }), undefined);
   assert.equal(fs.readlinkSync(foreign), path.join(base, 'foreign/decompose.md'));
   assert.equal(fs.readlinkSync(legacyDeveloper), path.join(root, 'generated/current/claude/agents/developer.md'));
-  for (const name of ['agents/oracle.md', 'agents/developer.md', 'commands/delegate.md', 'commands/review-work.md']) {
+  for (const name of ['agents/oracle.md', 'agents/developer.md', 'commands/delegate.md', 'commands/review-work.md', 'second-opinions.md']) {
     assert.equal(fs.readlinkSync(path.join(dir, name)), path.join(root, 'generated/current/claude', name));
   }
   for (const name of ['show-me', 'grill-me-architecture']) {
