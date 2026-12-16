@@ -24,7 +24,7 @@ OpenCode packages live under `opencode/`:
 The Claude Code package lives under `claude/`:
 
 - `claude/link-global.sh`: opt-in global symlink helper for the core Claude Code setup, with an explicit optional Librarian flag.
-- `generated/current/claude/agents/` + `generated/current/claude/commands/`: Developer, Oracle, Sol Reviewer, Astra Reviewer, and Fable Reviewer subagents, and the shared workflow and utility commands.
+- `generated/current/claude/agents/` + `generated/current/claude/commands/`: Developer, Oracle, and Fable Reviewer subagents, and the shared workflow and utility commands.
 - `generated/current/claude/second-opinions.md`: the optional main-session policy, generated from `templates/claude/second-opinions.md.njk`. Keep its trigger rules in sync with `opencode/plugins/second-opinions/policy.md`.
 - `claude/agents/github-librarian.md` + `claude/commands/github-librarian.md`: optional GitHub research agent and command.
 - `claude/README.md`: install, CLIProxyAPI launch, models, execution notes, and migration from the retired ticket workflow.

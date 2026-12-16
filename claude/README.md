@@ -10,8 +10,6 @@ Subagents (`~/.claude/agents/`):
 |---|---|---|---|
 | `developer` | `claude-sonnet-5-5` | `high` | Product code |
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
-| `sol-reviewer` | `gpt-6.2-sol(high)` | suffix | Correctness review for `/sol-review` |
-| `astra-reviewer` | `gpt-6.2-astra(high)` | suffix | Same correctness review on Astra, in parallel with `sol-reviewer` |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 
 Commands (`~/.claude/commands/`). They run in the main session:
@@ -21,8 +19,7 @@ Commands (`~/.claude/commands/`). They run in the main session:
 | `/show-program-design [notes]` | Show the approach, architecture, and key interfaces with `show-me`; design only |
 | `/delegate [notes]` | Dispatch a Developer, review the diff in this session, direct corrections |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
-| `/sol-review [git-base-or-range] [notes]` | Ask `sol-reviewer` and `astra-reviewer` in parallel to find bugs in the current change, fix agreed findings, and re-check once |
-| `/cross-review [git-base-or-range] [notes]` | Same review loop with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
+| `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel, fix agreed findings, and re-check once; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
 | `/bro` | Restate the last reply in plain language |
 | `/handoff [focus]` | Write repo-local handoff documents |
@@ -67,32 +64,9 @@ The helper regenerates all payloads, then links the files above into `~/.claude`
 
 Restart Claude Code after installation and after each rerun. Rerun the helper after you pull updates or edit `canonical/`, `templates/`, or `scripts/manifest.mjs`.
 
-## Run Through CLIProxyAPI
-
-`sol-reviewer` and `astra-reviewer` use GPT models. Claude Code reaches them only through [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI). `ANTHROPIC_BASE_URL` applies to the whole process, so the main session also goes through the proxy.
-
-1. Log in to Claude and Codex in CLIProxyAPI. Check that `GET /v1/models` lists `claude-opus-5-5`, `claude-fable-5-2`, `claude-sonnet-5-5`, `gpt-6.1-sol`, `gpt-6.2-astra`, and `gpt-6.2-sol`.
-2. Start Claude Code with the proxy address and a proxy client key from `access.api-keys`. This is not an upstream provider key:
-
-   ```bash
-   ANTHROPIC_BASE_URL=http://127.0.0.1:8317 \
-   ANTHROPIC_AUTH_TOKEN=<proxy-client-key> \
-   claude --model claude-opus-5-5
-   ```
-
-   A shell alias keeps this out of `settings.json`.
-
-Known effects:
-
-- Claude Code disables claude.ai connectors while an auth token is set.
-- Claude Code warns that it does not recognize the GPT model IDs and assumes a 200k context window. Through Codex OAuth the real windows are larger (272k for Astra, 500k for Sol), so the assumption is safe and you need not configure anything.
-- If the proxy's Claude login expires, every Claude model, including the main session, returns `503 auth_unavailable`. Log in again in CLIProxyAPI.
-
-Without the proxy, `developer`, `oracle`, and `fable-reviewer` still work and the GPT agents fail to dispatch. `/delegate` reports the failure and does not substitute another role.
-
 ## Run /cross-review in T3 Code
 
-`/cross-review` runs two reviewers from different vendors in parallel. `fable-reviewer` is a Claude Code subagent. Neon Reviewer is a T3 Code child task: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code but not CLIProxyAPI:
+`/cross-review` runs two reviewers from different vendors in parallel. `fable-reviewer` is a Claude Code subagent. Neon Reviewer is a T3 Code child task: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code:
 
 - Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
 - Options: `thought_level` `high`.
@@ -103,7 +77,7 @@ Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open 
 
 ## Run Contrarian In T3 Code
 
-`/council`, `/delegate`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code, not CLIProxyAPI:
+`/council`, `/delegate`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code:
 
 - Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
 - Options: `thought_level` `xhigh`.
@@ -121,7 +95,6 @@ The helper removes the old `~/.claude/agents/contrarian.md` link when it points 
 Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry and the `contrarian` constant keep their Neon model and `thought_level` in the same file.
 
 - Claude agents use Claude Code's `effort` field.
-- GPT agents put the effort in a `(level)` suffix. CLIProxyAPI reads the suffix, and it overrides any effort in the request body. The agents therefore omit `effort`.
 - Run the main session on Opus. Fable runs only in short `oracle` and `fable-reviewer` bursts.
 
 To change a model, edit the manifest entry, rerun the helper, and review the golden diff (`npm run snapshots:update`). Installed agents are symlinks, so do not edit them in place.
@@ -135,7 +108,7 @@ To change a model, edit the manifest entry, rerun the helper, and review the gol
 
 ## Migrating From The Ticket Workflow
 
-The `/architect`, `/plan-feature`, `/decompose`, and `/start-work` commands and the `repo-scout` agent are retired. The helper removes links to them only when the links point into this checkout. It reports other entries and leaves them in place. The old package was installed by copying, so inspect and remove these copies manually:
+The `/architect`, `/plan-feature`, `/decompose`, and `/start-work` commands and the `repo-scout` agent are retired. So are `/sol-review` and its `sol-reviewer` and `astra-reviewer` agents; use `/cross-review`. The helper removes links to them only when the links point into this checkout. It reports other entries and leaves them in place. The old package was installed by copying, so inspect and remove these copies manually:
 
 ```text
 ~/.claude/commands/{architect,plan-feature,decompose,start-work}.md

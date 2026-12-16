@@ -45,7 +45,7 @@ export const mappings = {
 };
 
 
-// Claude Code subagents send `model` verbatim. GPT models need CLIProxyAPI; the `(level)` suffix sets their effort.
+// Claude Code subagents send `model` verbatim.
 // Contrarian is a T3 Code child task on Gemini 4 Neon, not a Claude Code subagent; commands that consult it carry its role.
 const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
 const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
@@ -57,7 +57,6 @@ const claudeEntries = [
     ["delegate", "Delegate agreed work to a Developer subagent and review the result in this session, including spikes and prototypes", "[notes]"],
     ["show-program-design", "Show the program design for agreed work with show-me so the approach, architecture, and key interfaces are aligned before building; design only", "[notes]"],
     ["council", "Ask oracle and contrarian for independent views on the current question in parallel, then judge them and continue the discussion", "[question or notes]"],
-    ["sol-review", "Review the current change for bugs with sol-reviewer and astra-reviewer in parallel, fix agreed findings, and re-check once", "[git-base-or-range] [notes]"],
   ].map(([name, description, hint]) => ({
     "harness": "claude",
     "output": `claude/commands/${name}.md`,
@@ -114,30 +113,6 @@ const claudeEntries = [
       "model": "claude-fable-5-2",
       "effort": "high"
     }
-  },
-  {
-    "harness": "claude",
-    "output": "claude/agents/sol-reviewer.md",
-    "template": "templates/claude/agents/sol-reviewer.md.njk",
-    "metadata": {
-      "name": "sol-reviewer",
-      "description": "Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Use only through /sol-review or when the user asks for a Sol review; not for design review.",
-      "model": "gpt-6.2-sol(high)"
-    },
-    "context": { "reviewer": { "name": "Sol Reviewer", "prefix": "S" } },
-    "required": ["reviewer"]
-  },
-  {
-    "harness": "claude",
-    "output": "claude/agents/astra-reviewer.md",
-    "template": "templates/claude/agents/astra-reviewer.md.njk",
-    "metadata": {
-      "name": "astra-reviewer",
-      "description": "Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Astra beside sol-reviewer. Use only through /sol-review or when the user asks for an Astra review; not for design review.",
-      "model": "gpt-6.2-astra(high)"
-    },
-    "context": { "reviewer": { "name": "Astra Reviewer", "prefix": "A" } },
-    "required": ["reviewer"]
   },
   {
     "harness": "claude",
@@ -400,4 +375,7 @@ export const retired = [
   { harness: 'claude', destination: 'agents/contrarian.md', legacy: 'claude/agents/contrarian.md' },
   { harness: 'opencode', destination: 'agents/developer-luna.md', legacy: 'opencode/agents/architect/agents/developer-luna.md' },
   { harness: 'codex', destination: 'agents/developer_luna.toml', legacy: 'codex/agents/developer_luna.toml' },
+  { harness: 'claude', destination: 'commands/sol-review.md', legacy: 'claude/commands/sol-review.md' },
+  ...['sol-reviewer', 'astra-reviewer'].map(name =>
+    ({ harness: 'claude', destination: `agents/${name}.md`, legacy: `claude/agents/${name}.md` })),
 ];
