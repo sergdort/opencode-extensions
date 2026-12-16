@@ -91,6 +91,17 @@ const claudeEntries = [
     },
     "required": ["reviewer", "neon"]
   },
+  // Claude Code only: the page shows through T3 Code's html_render, and the command carries its page shell.
+  {
+    "harness": "claude",
+    "output": "claude/commands/pr-tour.md",
+    "template": "templates/claude/commands/pr-tour.md.njk",
+    "metadata": {
+      "description": "Make a phone-readable HTML tour of a pull request: TL;DR, core diffs, decisions with their sources, tests, and a Mermaid chart where it helps; shown through T3 Code",
+      "argument-hint": "[pr-number-or-url] [notes]",
+      "disable-model-invocation": true
+    }
+  },
   {
     "harness": "claude",
     "output": "claude/agents/developer.md",

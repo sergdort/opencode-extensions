@@ -81,6 +81,7 @@ Shared skills live under `skills/`:
 - The shared workflow uses the conversation, Git, and the working tree, as for Codex. Do not reintroduce tickets, a required plan file, or hidden session state. A missing or unreachable subagent is reported, not substituted.
 - Claude Code Contrarian is a T3 Code child task on Gemini 4 Neon, not a subagent. `templates/claude/contrarian.md.njk` carries its dispatch steps and role into `/council`, `/delegate`, `/show-program-design`, and `second-opinions.md`; the `contrarian` constant in the manifest carries the model and `thought_level`. Do not route Gemini through CLIProxyAPI: the Antigravity terms forbid it.
 - `/cross-review` runs `fable-reviewer` as a Claude Code subagent and Neon Reviewer through T3 Code's `delegate_task`. The command carries the Neon reviewer role, and the manifest entry carries the Neon model and `thought_level`.
+- `/pr-tour` writes one HTML page from `templates/claude/pr-tour-page.html` and shows it with T3 Code's `html_render`; Claude Artifacts need a claude.ai login that the CLIProxyAPI setup does not use. The command is read-only for the repository and the pull request. Keep the shell's Mermaid version pinned and the shell free of Nunjucks delimiters.
 - Keep the Librarian in `claude/agents/` and `claude/commands/` outside generation.
 - Keep `claude/README.md` in sync when changing agents, commands, models, or proxy requirements — it is the package's contract. Remind users to restart Claude Code after changing agents or commands.
 
