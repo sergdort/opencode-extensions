@@ -25,6 +25,7 @@ const expectedNames = [
   'claude/second-opinions.md',
   'claude/commands/cross-review.md',
   'claude/commands/delegate-deepseek.md',
+  'claude/commands/pr-tour.md',
   'claude/agents/fable-reviewer.md',
 ].sort();
 
@@ -116,6 +117,16 @@ test('complete native inventory, deterministic rendering and policy invariants',
   assert.match(cross, /Start Neon Reviewer with a new `delegate_task`/);
   assert.match(cross, /Do not substitute another provider, model, level/);
   assert.match(cross, /Do not commit or push/);
+  {
+    const tour = files['claude/commands/pr-tour.md'];
+    assert.equal(frontmatter(tour)['disable-model-invocation'], true);
+    assert.match(tour, /Do not change the working tree, the index, branches, the pull request/);
+    assert.match(tour, /at most 20% of the additions plus deletions/);
+    assert.match(tour, /```html\n<!doctype html>[\s\S]*<\/html>\n```\n$/);
+    assert.match(tour, /mermaid@\d+\.\d+\.\d+\/dist\/mermaid\.min\.js/);
+    // Claude Code replaces $0, $1, ... in command bodies with arguments.
+    assert.doesNotMatch(tour, /\$\d/);
+  }
   {
     const text = files['claude/agents/fable-reviewer.md'];
     assert.match(text, /You are Fable Reviewer/);

@@ -21,6 +21,7 @@ Commands (`~/.claude/commands/`). They run in the main session. Only the user ca
 | `/delegate-deepseek [notes]` | Same as `/delegate`, but the Developer is DeepSeek V4.1 Flash 1214 (`variant` `high`) on OpenCode Go through T3 Code. See [Run /delegate-deepseek in T3 Code](#run-delegate-deepseek-in-t3-code) |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
 | `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel, fix agreed findings, and re-check once; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
+| `/pr-tour [pr-number-or-url] [notes]` | Make a phone-readable HTML tour of a pull request and show it in the T3 Code thread. See [Read a pull request with /pr-tour](#read-a-pull-request-with-pr-tour) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
 | `/bro` | Restate the last reply in plain language |
 | `/handoff [focus]` | Write repo-local handoff documents |
@@ -93,6 +94,22 @@ Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open 
 - Corrections: the main session sends findings to the same child thread with `t3_thread_send`. If that thread is not available, it starts a new child task with the role, the brief, and the open findings.
 
 If T3 Code or the DeepSeek model is not available, the command reports it and stops when you typed it; use `/delegate` instead. When the main session chose the route itself, it says so and uses `/delegate`.
+
+## Read A Pull Request With /pr-tour
+
+`/pr-tour` makes one HTML page that tours a pull request, and shows it in the T3 Code thread. The T3 Code mobile app shows it too. Run it in the thread that made the pull request, so the page can use the decisions from the conversation.
+
+The page has, in this order:
+
+1. A TL;DR with one "Before" and one "Now" sentence, and links to the parts that need your attention.
+2. A Mermaid chart, only when the pull request adds parts or changes how they connect.
+3. One section for each core part: the shortened diff, with the decisions next to it. Each decision shows its source: conversation, PR, commit, record, or comment. A choice that no source states is marked "Implicit".
+4. The tests that the pull request adds, changes, or removes.
+5. A closed list of the plumbing that the page does not show.
+
+The shown lines are at most 20% of the changed lines. The page loads Mermaid from jsDelivr, so a chart needs network access. The command does not change the repository or the pull request. It writes the page to `${TMPDIR:-/tmp}/pr-tour/`.
+
+`/pr-tour` uses T3 Code's `html_preview` and `html_render`. Outside T3 Code, it writes the page and gives its path. It does not publish a Claude Artifact, because Artifacts need a claude.ai login, and the CLIProxyAPI setup signs in with `ANTHROPIC_AUTH_TOKEN`.
 
 ## Run Contrarian In T3 Code
 
