@@ -15,6 +15,7 @@ Run a correctness review loop on the current change with two independent reviewe
 - The change is the base to the working tree in those paths, plus untracked files. Use the same diff command in every round.
 - State the intent and what is out of scope in one or two sentences, from the conversation and the arguments. Ask if the intent is unclear.
 - Run the checks that cover the change. Do not send code that the change breaks. Note missing or failing checks in the brief.
+- Find the repository's review guidelines: a project skill for code review, such as `review-guidelines`, or a review section in the instruction files (`AGENTS.md`, `CLAUDE.md`). Name their paths in the brief, with the project guides for the changed paths. Write `none` when the repository has none. Do not write guidelines of your own.
 
 ## Review
 
@@ -22,6 +23,7 @@ Dispatch both reviewers in the same message, so they run in parallel. They get t
 
 ```
 Repo: <absolute path>  Base: <sha>  Intent: <intent>  Out of scope: <scope>  Checks: <results>
+Review guidelines: <paths, or none>
 See: git diff <base> [-- <paths>]; git status --short (read untracked files).
 ```
 
