@@ -24,6 +24,7 @@ const expectedNames = [
   ...solReview,
   'claude/second-opinions.md',
   'claude/commands/cross-review.md',
+  'claude/commands/delegate-deepseek.md',
   'claude/agents/fable-reviewer.md',
 ].sort();
 
@@ -88,6 +89,17 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.match(files[name], /Do not commit or push/);
   }
   assert.equal(frontmatter(files['opencode/commands/sol-review.md']).agent, undefined);
+  {
+    const text = files['claude/commands/delegate-deepseek.md'];
+    assert.equal(frontmatter(text)['disable-model-invocation'], true);
+    assert.match(text, /delegated claim alone is not proof/);
+    assert.match(text, /model `opencode-go\/deepseek-v4\.1-flash`, and options `\{ "variant": "high" \}`/);
+    assert.match(text, /Set `role` to `implementation`/);
+    assert.match(text, /You are the Developer/);
+    assert.match(text, /same child thread with `t3_thread_send`/);
+    assert.match(text, /Do not substitute another provider, model, level, the `developer` subagent/);
+    assert.match(text, /You are Contrarian/);
+  }
   const cross = files['claude/commands/cross-review.md'];
   assert.equal(frontmatter(cross)['disable-model-invocation'], true);
   assert.match(cross, /`fable-reviewer`: dispatch it with the brief/);

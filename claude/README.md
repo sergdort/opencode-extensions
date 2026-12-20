@@ -18,6 +18,7 @@ Commands (`~/.claude/commands/`). They run in the main session:
 |---|---|
 | `/show-program-design [notes]` | Show the approach, architecture, and key interfaces with `show-me`; design only |
 | `/delegate [notes]` | Dispatch a Developer, review the diff in this session, direct corrections |
+| `/delegate-deepseek [notes]` | Same as `/delegate`, but the Developer is DeepSeek V4.1 Flash 1214 (`variant` `high`) on OpenCode Go through T3 Code. See [Run /delegate-deepseek in T3 Code](#run-delegate-deepseek-in-t3-code) |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
 | `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel, fix agreed findings, and re-check once; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
@@ -75,6 +76,18 @@ Restart Claude Code after installation and after each rerun. Rerun the helper af
 
 Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open findings. If T3 Code or the Neon model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
 
+## Run /delegate-deepseek in T3 Code
+
+`/delegate-deepseek` follows the `/delegate` procedure. The Developer is a T3 Code child task, not the `developer` subagent: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code:
+
+- Provider: the T3 Code OpenCode provider that lists `opencode-go/deepseek-v4.1-flash`. Log in to OpenCode Go in OpenCode, and enable the provider in T3 Code.
+- Options: `variant` `high`.
+- Checkout: the shared checkout, so the Developer edits your working tree. Do not edit the same files while it runs.
+- Brief: the command sends the Developer role with the brief, because the child has no installed agent.
+- Corrections: the main session sends findings to the same child thread with `t3_thread_send`. If that thread is not available, it starts a new child task with the role, the brief, and the open findings.
+
+If T3 Code or the DeepSeek model is not available, the command reports it and stops. It does not fall back to the `developer` subagent. Use `/delegate` for that.
+
 ## Run Contrarian In T3 Code
 
 `/council`, `/delegate`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code:
@@ -92,7 +105,7 @@ The helper removes the old `~/.claude/agents/contrarian.md` link when it points 
 
 ## Model And Effort Defaults
 
-Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry and the `contrarian` constant keep their Neon model and `thought_level` in the same file.
+Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry and the `contrarian` constant keep their Neon model and `thought_level` in the same file. The `/delegate-deepseek` entry keeps its DeepSeek model and `variant`.
 
 - Claude agents use Claude Code's `effort` field.
 - Run the main session on Opus. Fable runs only in short `oracle` and `fable-reviewer` bursts.

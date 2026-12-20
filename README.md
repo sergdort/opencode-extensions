@@ -57,6 +57,7 @@ Use the harness's normal agent (`build` in OpenCode, the main thread in Codex an
 |---|---|---|---|
 | Show the program design for alignment before building | `/show-program-design` | `$show-program-design` | `/show-program-design` |
 | Delegate agreed work to a Developer and review it in this session | `/delegate` | `$delegate` | `/delegate` |
+| Same delegation with a DeepSeek V4.1 Flash Developer on OpenCode Go (through T3 Code) | - | - | `/delegate-deepseek` |
 | Ask Oracle and Contrarian in parallel and judge their views | `/council` | `$council` | `/council` |
 | Bug review loop with Sol and Astra in parallel: review, fix, re-check once | `/sol-review` | - | - |
 | Same bug review loop with Fable and Gemini 4 Neon in parallel (Neon through T3 Code) | - | - | `/cross-review` |

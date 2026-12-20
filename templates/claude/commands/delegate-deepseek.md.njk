@@ -1,0 +1,23 @@
+---
+{{ frontmatter }}
+---
+{% include "templates/claude/runtime.md.njk" %}
+This command does not switch modes. If plan mode is active, ask the user to leave plan mode and invoke this command again. Do not bypass mode restrictions through tools or subagents.
+
+{% include "canonical/workflow/delegate.md" %}
+## Start The DeepSeek Developer
+
+In this command, `developer` is not the Claude Code subagent. It is a T3 Code child task on `{{ deepseek.model }}` with `{{ deepseek.option }}` set to `{{ deepseek.level }}`. Use these steps wherever the procedure above dispatches or resumes `developer`.
+
+- It needs the T3 Code tools `orchestrator_capabilities`, `delegate_task`, and `t3_thread_send`. If they are not available, report that this command runs only in T3 Code, and stop. The user can invoke `/delegate` instead.
+- Call `orchestrator_capabilities` once, with `search` set to `{{ deepseek.model }}`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `{{ deepseek.model }}` with `{{ deepseek.option }}` `{{ deepseek.level }}` and can run child tasks. If none does, report it, and stop.
+- Do not substitute another provider, model, level, the `developer` subagent, or your own implementation for a missing DeepSeek Developer.
+- Start it with `delegate_task`. Set `target` to that provider instance, model `{{ deepseek.model }}`, and options `{ "{{ deepseek.option }}": "{{ deepseek.level }}" }`. Set `isolation` to `shared`, so it works in your working tree. Set `role` to `implementation`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs: the outcome, constraints, relevant paths, the proof expected, and whether local task commits are authorized.
+- Follow the `next` guidance that `delegate_task` returns and do not poll. Do not edit the files it works on while it runs. A timeout, an error, or an empty reply is a failed dispatch, not a result.
+- For corrections, send the findings to the same child thread with `t3_thread_send`, so the Developer keeps its context. If that thread is not available, start a new `delegate_task` with the same target, the role, the original brief, and the open findings.
+
+````
+{% include "canonical/roles/developer.md" -%}
+````
+
+{% include "templates/claude/contrarian.md.njk" %}

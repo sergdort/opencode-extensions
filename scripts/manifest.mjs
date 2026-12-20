@@ -74,6 +74,22 @@ const claudeEntries = [
     "context": { contrarian },
     "required": ["contrarian"]
   },
+  // The DeepSeek Developer is a T3 Code child task on OpenCode Go, not a Claude Code subagent, so the command carries its role and target.
+  {
+    "harness": "claude",
+    "output": "claude/commands/delegate-deepseek.md",
+    "template": "templates/claude/commands/delegate-deepseek.md.njk",
+    "metadata": {
+      "description": "Delegate agreed work to a DeepSeek V4.1 Flash Developer through T3 Code and OpenCode Go, and review the result in this session",
+      "argument-hint": "[notes]",
+      "disable-model-invocation": true
+    },
+    "context": {
+      "deepseek": { "model": "opencode-go/deepseek-v4.1-flash", "option": "variant", "level": "high" },
+      contrarian
+    },
+    "required": ["deepseek", "contrarian"]
+  },
   // Neon Reviewer is a T3 Code child task, not a Claude Code subagent, so the command carries its role and target.
   {
     "harness": "claude",
