@@ -11,10 +11,21 @@ Subagent descriptions alone rarely lead `build` to ask for a second opinion. Thi
 
 The appended text changes only the outgoing model call. It is not saved in session history or configuration. The text is constant, so prompt caching still works.
 
+## Delegated Sessions
+
+`/delegate-deepseek` starts a top-level `build` session through T3 Code. T3 Code cannot select another agent, and its session rules allow every tool and win over agent rules. So this plugin does the blocking:
+
+- A prompt with the line `[delegated-developer]` marks the session. The mark is a session instruction entry, so it survives compaction and restarts.
+- For each prompt in a marked session, the plugin adds deny rules after the existing session rules: `subagent`, `opencode_session_create`, `automation_create`, and the T3 Code tools `delegate_task`, `create_threads`, and `t3_thread_launch`.
+- A marked session does not get the second-opinions policy.
+
+Other sessions do not change. The block is not airtight: the session keeps its shell, so it could start another agent CLI. The role text forbids that.
+
 ## Non-Goals
 
 - No model routing, effort dial, or agent switching.
 - No new agents, commands, or TUI changes.
+- No tool rules outside delegated sessions.
 - No changes to `AGENTS.md`, global instructions, or agent definitions.
 - Not part of core generation. Codex has no equivalent hook.
 

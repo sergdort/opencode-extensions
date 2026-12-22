@@ -37,7 +37,7 @@ Optional (`--with-librarian`): the independent `github-librarian` agent and `/gi
 
 The main session can start `/delegate` and `/delegate-deepseek` itself. When to do that is the user's choice, so the rule is not in this package. Put it in `~/.claude/CLAUDE.md`, and say that it applies to the main session only: subagents load that file too.
 
-`developer` cannot delegate again. Its `disallowedTools` blocks `Agent`, `Workflow`, and the T3 Code tools that start child tasks or threads. The DeepSeek Developer has the same rule in its role text, but nothing blocks its tools.
+`developer` cannot delegate again. Its `disallowedTools` blocks `Agent`, `Workflow`, and the T3 Code tools that start child tasks or threads. The DeepSeek Developer has the same rule in its role text, and the `second-opinions` OpenCode plugin blocks its tools when the brief has the `[delegated-developer]` line. Without the plugin, only the role text applies. See the [plugin README](../opencode/plugins/second-opinions/README.md#delegated-sessions).
 
 ## Second Opinions Without Asking
 
