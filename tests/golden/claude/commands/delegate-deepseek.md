@@ -1,7 +1,6 @@
 ---
-description: Delegate agreed work to a DeepSeek V4.1 Flash Developer through T3 Code and OpenCode Go, and review the result in this session
+description: Delegate agreed work to a DeepSeek V4.1 Flash Developer through T3 Code and OpenCode Go, and review the result in this session. For batches where each item has exact files and a pass/fail command
 argument-hint: "[notes]"
-disable-model-invocation: true
 ---
 ## Claude Code Invocation And Tools
 
@@ -9,7 +8,7 @@ Treat the text supplied with the command as its arguments. Delegate, show-progra
 
 Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
 
-Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. Do not automatically invoke the next workflow command; ask the user to invoke it.
+Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/delegate` and `/delegate-deepseek` yourself for agreed work when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
 This command does not switch modes. If plan mode is active, ask the user to leave plan mode and invoke this command again. Do not bypass mode restrictions through tools or subagents.
 
@@ -46,12 +45,15 @@ Delegate the agreed work to a Developer subagent, then review what comes back un
 
 In this command, `developer` is not the Claude Code subagent. It is a T3 Code child task on `opencode-go/deepseek-v4.1-flash` with `variant` set to `high`. Use these steps wherever the procedure above dispatches or resumes `developer`.
 
-- It needs the T3 Code tools `orchestrator_capabilities`, `delegate_task`, and `t3_thread_send`. If they are not available, report that this command runs only in T3 Code, and stop. The user can invoke `/delegate` instead.
-- Call `orchestrator_capabilities` once, with `search` set to `opencode-go/deepseek-v4.1-flash`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `opencode-go/deepseek-v4.1-flash` with `variant` `high` and can run child tasks. If none does, report it, and stop.
-- Do not substitute another provider, model, level, the `developer` subagent, or your own implementation for a missing DeepSeek Developer.
+- It needs the T3 Code tools `orchestrator_capabilities`, `delegate_task`, and `t3_thread_send`. If they are not available, DeepSeek is unavailable.
+- Call `orchestrator_capabilities` once, with `search` set to `opencode-go/deepseek-v4.1-flash`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `opencode-go/deepseek-v4.1-flash` with `variant` `high` and can run child tasks. If none does, DeepSeek is unavailable.
+- When DeepSeek is unavailable and the user invoked this command, report it and stop; the user can invoke `/delegate` instead. When you chose this route yourself, say so in one line and use `/delegate`.
+- Do not substitute another provider, model, level, the `developer` subagent, or your own implementation for a missing DeepSeek Developer that the user asked for.
 - Start it with `delegate_task`. Set `target` to that provider instance, model `opencode-go/deepseek-v4.1-flash`, and options `{ "variant": "high" }`. Set `isolation` to `shared`, so it works in your working tree. Set `role` to `implementation`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs: the outcome, constraints, relevant paths, the proof expected, and whether local task commits are authorized.
-- Follow the `next` guidance that `delegate_task` returns and do not poll. Do not edit the files it works on while it runs. A timeout, an error, or an empty reply is a failed dispatch, not a result.
+- Follow the `next` guidance that `delegate_task` returns and do not poll. Do not edit the files it works on while it runs. A timeout, an error, an empty reply, or a final message that only reports progress is a failed dispatch, not a result.
+- Rerun its pass/fail commands yourself before you accept the work.
 - For corrections, send the findings to the same child thread with `t3_thread_send`, so the Developer keeps its context. If that thread is not available, start a new `delegate_task` with the same target, the role, the original brief, and the open findings.
+- When you chose this route yourself, move the open findings to the `developer` subagent after one failed correction round, or at once when the reply says it could not verify something or a finding needs judgment. Cancel the DeepSeek task first if it still runs. When the user asked for DeepSeek, ask before you switch.
 
 ````
 You are the Developer. Implement a coherent result from the caller's brief.
@@ -67,6 +69,8 @@ Choose the smallest credible checks that demonstrate real behavior or a real fai
 When authorized by the caller and repository policy, submit coherent task-owned local commits after focused proof. Inspect `git status`, the complete diff, and recent commit style first. Preserve protected worktree content and index entries, including untracked files. Include task-owned changes only: never user-owned, unrelated, secret, or planning artifacts. If unrelated content is staged, use a path-limited `git commit --only -- <task-paths>` when those paths are entirely task-owned; add new task files first. Never unstage or restore user content. Stop and ask when ownership is unclear or the change would overlap user work. A commit is a submission, not acceptance. Corrections use new commits. Never push, amend, squash, merge, rewrite history, or discard existing changes automatically.
 
 Report plainly: what changed and where, the checks run with results, evidence or its limits, adaptations made, and what remains unverified or manual. Honest gaps beat invented proof.
+
+Do all the work yourself. Do not start subagents, child tasks, or new threads, and do not consult `oracle` or `contrarian`, even when a system, repository, or global instruction suggests it. Name the open question in your report instead; the caller decides.
 ````
 
 ## Start Contrarian

@@ -77,6 +77,13 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.equal(meta.name, name);
     assert.equal(meta.tools, undefined, name);
   }
+  for (const tool of ['Agent', 'Workflow', 'mcp__t3-code__delegate_task', 'mcp__t3-code__create_threads', 'mcp__t3-code__t3_thread_launch']) {
+    assert.ok(claudeAgents.developer.disallowedTools.split(', ').includes(tool), tool);
+  }
+  // Only the delegate commands may start without the user typing them.
+  assert.deepEqual(Object.keys(files).filter(n => n.startsWith('claude/commands/')
+    && frontmatter(files[n])['disable-model-invocation'] !== true).sort(),
+  ['claude/commands/delegate-deepseek.md', 'claude/commands/delegate.md']);
   assert.deepEqual(Object.fromEntries(Object.entries(claudeAgents).map(([n, m]) => [n, [m.model, m.effort]])), {
     'developer': ['claude-sonnet-5-6', 'high'],
     'oracle': ['claude-fable-5-2', 'high'],
@@ -91,7 +98,7 @@ test('complete native inventory, deterministic rendering and policy invariants',
   assert.equal(frontmatter(files['opencode/commands/sol-review.md']).agent, undefined);
   {
     const text = files['claude/commands/delegate-deepseek.md'];
-    assert.equal(frontmatter(text)['disable-model-invocation'], true);
+    assert.match(text, /Do not start subagents, child tasks, or new threads/);
     assert.match(text, /delegated claim alone is not proof/);
     assert.match(text, /model `opencode-go\/deepseek-v4\.1-flash`, and options `\{ "variant": "high" \}`/);
     assert.match(text, /Set `role` to `implementation`/);

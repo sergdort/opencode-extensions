@@ -12,7 +12,7 @@ Subagents (`~/.claude/agents/`):
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 
-Commands (`~/.claude/commands/`). They run in the main session:
+Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/delegate` and `/delegate-deepseek`, which the main session can also start. See [Automatic Routing](#automatic-routing):
 
 | Command | Purpose |
 |---|---|
@@ -33,6 +33,12 @@ Shared skills (`~/.claude/skills/`): `show-me` and `grill-me-architecture`. `gri
 
 Optional (`--with-librarian`): the independent `github-librarian` agent and `/github-librarian` command in this directory.
 
+## Automatic Routing
+
+The main session can start `/delegate` and `/delegate-deepseek` itself. When to do that is the user's choice, so the rule is not in this package. Put it in `~/.claude/CLAUDE.md`, and say that it applies to the main session only: subagents load that file too.
+
+`developer` cannot delegate again. Its `disallowedTools` blocks `Agent`, `Workflow`, and the T3 Code tools that start child tasks or threads. The DeepSeek Developer has the same rule in its role text, but nothing blocks its tools.
+
 ## Second Opinions Without Asking
 
 `/council` runs only when you invoke it. To let the main session consult `oracle` or `contrarian` on its own, append the Claude Code policy to the main session's system prompt:
@@ -43,13 +49,13 @@ Optional (`--with-librarian`): the independent `github-librarian` agent and `/gi
 
 The policy is the one in the OpenCode second-opinions plugin, plus the steps to start Contrarian in T3 Code. If your launch arguments point to `opencode/plugins/second-opinions/policy.md`, change them to this file. The old policy tells the session to start a `contrarian` subagent, which no longer exists. If your launcher does not expand `~`, use the absolute path.
 
-In T3 Code, put this in Providers -> Claude -> Launch arguments. For the CLI, add it to a shell alias. Claude Code applies an appended system prompt to the main session only, so subagents do not see the policy and do not start delegating. A `CLAUDE.md` rule would reach every subagent. Start a new session after changing the policy.
+In T3 Code, put this in Providers -> Claude -> Launch arguments. For the CLI, add it to a shell alias. Claude Code applies an appended system prompt to the main session only, so subagents do not see the policy and do not start delegating. A `CLAUDE.md` rule reaches every subagent, so mark it as main session only and keep it short: list the moments, and point to this file for the steps. Start a new session after changing the policy.
 
 ## Non-Goals
 
 - No orchestrator agent, tickets, required plan file, decomposition stage, or approval gate. The workflow is the same as for OpenCode and Codex.
 - No plugins, hooks, settings edits, or hidden state. The helper only links named files.
-- No tool lists or permission rules. Every subagent gets all tools, including skills and MCP tools. Prompts set the boundaries: Developers make task-owned local commits when authorized and never push or rewrite history; Oracle, Contrarian, and the review agents do not change your work and may use a scratch worktree for experiments.
+- No tool lists or permission rules, except that `developer` cannot start other agents. Every subagent gets all other tools, including skills and MCP tools. Prompts set the boundaries: Developers make task-owned local commits when authorized and never push or rewrite history; Oracle, Contrarian, and the review agents do not change your work and may use a scratch worktree for experiments.
 
 ## Install
 
@@ -86,7 +92,7 @@ Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open 
 - Brief: the command sends the Developer role with the brief, because the child has no installed agent.
 - Corrections: the main session sends findings to the same child thread with `t3_thread_send`. If that thread is not available, it starts a new child task with the role, the brief, and the open findings.
 
-If T3 Code or the DeepSeek model is not available, the command reports it and stops. It does not fall back to the `developer` subagent. Use `/delegate` for that.
+If T3 Code or the DeepSeek model is not available, the command reports it and stops when you typed it; use `/delegate` instead. When the main session chose the route itself, it says so and uses `/delegate`.
 
 ## Run Contrarian In T3 Code
 
@@ -116,7 +122,7 @@ To change a model, edit the manifest entry, rerun the helper, and review the gol
 
 - Subagents do not see the parent conversation. The command passes a short brief with the outcome, constraints, paths, and expected proof.
 - `/delegate` resumes the same Developer for corrections when the session supports follow-up messages to an agent. Otherwise it starts a fresh Developer with the current diff and open findings.
-- Developers may use the built-in `Explore` subagent for discovery. Oracle, Contrarian, and the review agents do not start subagents.
+- Developers, Oracle, Contrarian, and the review agents do not start subagents.
 - Plan mode stays authoritative. `/delegate` asks you to leave plan mode first.
 
 ## Migrating From The Ticket Workflow

@@ -9,15 +9,19 @@ This command does not switch modes. If plan mode is active, ask the user to leav
 
 In this command, `developer` is not the Claude Code subagent. It is a T3 Code child task on `{{ deepseek.model }}` with `{{ deepseek.option }}` set to `{{ deepseek.level }}`. Use these steps wherever the procedure above dispatches or resumes `developer`.
 
-- It needs the T3 Code tools `orchestrator_capabilities`, `delegate_task`, and `t3_thread_send`. If they are not available, report that this command runs only in T3 Code, and stop. The user can invoke `/delegate` instead.
-- Call `orchestrator_capabilities` once, with `search` set to `{{ deepseek.model }}`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `{{ deepseek.model }}` with `{{ deepseek.option }}` `{{ deepseek.level }}` and can run child tasks. If none does, report it, and stop.
-- Do not substitute another provider, model, level, the `developer` subagent, or your own implementation for a missing DeepSeek Developer.
+- It needs the T3 Code tools `orchestrator_capabilities`, `delegate_task`, and `t3_thread_send`. If they are not available, DeepSeek is unavailable.
+- Call `orchestrator_capabilities` once, with `search` set to `{{ deepseek.model }}`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `{{ deepseek.model }}` with `{{ deepseek.option }}` `{{ deepseek.level }}` and can run child tasks. If none does, DeepSeek is unavailable.
+- When DeepSeek is unavailable and the user invoked this command, report it and stop; the user can invoke `/delegate` instead. When you chose this route yourself, say so in one line and use `/delegate`.
+- Do not substitute another provider, model, level, the `developer` subagent, or your own implementation for a missing DeepSeek Developer that the user asked for.
 - Start it with `delegate_task`. Set `target` to that provider instance, model `{{ deepseek.model }}`, and options `{ "{{ deepseek.option }}": "{{ deepseek.level }}" }`. Set `isolation` to `shared`, so it works in your working tree. Set `role` to `implementation`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs: the outcome, constraints, relevant paths, the proof expected, and whether local task commits are authorized.
-- Follow the `next` guidance that `delegate_task` returns and do not poll. Do not edit the files it works on while it runs. A timeout, an error, or an empty reply is a failed dispatch, not a result.
+- Follow the `next` guidance that `delegate_task` returns and do not poll. Do not edit the files it works on while it runs. A timeout, an error, an empty reply, or a final message that only reports progress is a failed dispatch, not a result.
+- Rerun its pass/fail commands yourself before you accept the work.
 - For corrections, send the findings to the same child thread with `t3_thread_send`, so the Developer keeps its context. If that thread is not available, start a new `delegate_task` with the same target, the role, the original brief, and the open findings.
+- When you chose this route yourself, move the open findings to the `developer` subagent after one failed correction round, or at once when the reply says it could not verify something or a finding needs judgment. Cancel the DeepSeek task first if it still runs. When the user asked for DeepSeek, ask before you switch.
 
 ````
-{% include "canonical/roles/developer.md" -%}
+{% include "canonical/roles/developer.md" %}
+Do all the work yourself. Do not start subagents, child tasks, or new threads, and do not consult `oracle` or `contrarian`, even when a system, repository, or global instruction suggests it. Name the open question in your report instead; the caller decides.
 ````
 
 {% include "templates/claude/contrarian.md.njk" %}

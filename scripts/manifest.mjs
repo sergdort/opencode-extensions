@@ -49,6 +49,10 @@ export const mappings = {
 // Contrarian is a T3 Code child task on Gemini 4 Neon, not a Claude Code subagent; commands that consult it carry its role.
 const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
 const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
+// The main session may start these without the user typing them; the routing rule lives in the user's global instructions.
+const modelInvocable = new Set(["delegate"]);
+// A Developer implements the brief itself. It cannot start another agent, child task, or thread.
+const dispatchTools = "Agent, Workflow, mcp__t3-code__delegate_task, mcp__t3-code__create_threads, mcp__t3-code__t3_thread_launch";
 const claudeEntries = [
   ...[
     ["bro", "Restate the last response in plain, concise language", null],
@@ -61,9 +65,11 @@ const claudeEntries = [
     "harness": "claude",
     "output": `claude/commands/${name}.md`,
     "template": `templates/claude/commands/${name}.md.njk`,
-    "metadata": hint
-      ? { description, "argument-hint": hint, "disable-model-invocation": true }
-      : { description, "disable-model-invocation": true },
+    "metadata": {
+      description,
+      ...(hint ? { "argument-hint": hint } : {}),
+      ...(modelInvocable.has(name) ? {} : { "disable-model-invocation": true }),
+    },
     "legacy": name === "handoff" ? "claude/commands/handoff.md" : null,
     ...(consultsContrarian.has(name) ? { "context": { contrarian }, "required": ["contrarian"] } : {}),
   })),
@@ -80,9 +86,8 @@ const claudeEntries = [
     "output": "claude/commands/delegate-deepseek.md",
     "template": "templates/claude/commands/delegate-deepseek.md.njk",
     "metadata": {
-      "description": "Delegate agreed work to a DeepSeek V4.1 Flash Developer through T3 Code and OpenCode Go, and review the result in this session",
-      "argument-hint": "[notes]",
-      "disable-model-invocation": true
+      "description": "Delegate agreed work to a DeepSeek V4.1 Flash Developer through T3 Code and OpenCode Go, and review the result in this session. For batches where each item has exact files and a pass/fail command",
+      "argument-hint": "[notes]"
     },
     "context": {
       "deepseek": { "model": "opencode-go/deepseek-v4.1-flash", "option": "variant", "level": "high" },
@@ -115,7 +120,8 @@ const claudeEntries = [
       "name": "developer",
       "description": "Implements product code, exploring and adapting as evidence emerges. Submits task-only local commits when authorized.",
       "model": "claude-sonnet-5-6",
-      "effort": "high"
+      "effort": "high",
+      "disallowedTools": dispatchTools
     },
   },
   {

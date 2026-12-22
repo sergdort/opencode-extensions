@@ -1,7 +1,6 @@
 ---
 description: Delegate agreed work to a Developer subagent and review the result in this session, including spikes and prototypes
 argument-hint: "[notes]"
-disable-model-invocation: true
 ---
 ## Claude Code Invocation And Tools
 
@@ -9,7 +8,7 @@ Treat the text supplied with the command as its arguments. Delegate, show-progra
 
 Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
 
-Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. Do not automatically invoke the next workflow command; ask the user to invoke it.
+Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/delegate` and `/delegate-deepseek` yourself for agreed work when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
 This command does not switch modes. If plan mode is active, ask the user to leave plan mode and invoke this command again. Do not bypass mode restrictions through tools or subagents.
 
