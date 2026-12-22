@@ -114,7 +114,7 @@ const claudeEntries = [
     "metadata": {
       "name": "developer",
       "description": "Implements product code, exploring and adapting as evidence emerges. Submits task-only local commits when authorized.",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-sonnet-5-6",
       "effort": "high"
     },
   },

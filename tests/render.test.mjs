@@ -78,7 +78,7 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.equal(meta.tools, undefined, name);
   }
   assert.deepEqual(Object.fromEntries(Object.entries(claudeAgents).map(([n, m]) => [n, [m.model, m.effort]])), {
-    'developer': ['claude-sonnet-5-5', 'high'],
+    'developer': ['claude-sonnet-5-6', 'high'],
     'oracle': ['claude-fable-5-2', 'high'],
     'fable-reviewer': ['claude-fable-5-2', 'high'],
   });

@@ -8,7 +8,7 @@ Subagents (`~/.claude/agents/`):
 
 | Agent | Model | Effort | Purpose |
 |---|---|---|---|
-| `developer` | `claude-sonnet-5-5` | `high` | Product code |
+| `developer` | `claude-sonnet-5-6` | `high` | Product code |
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 

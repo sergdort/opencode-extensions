@@ -27,5 +27,5 @@ Delegate the agreed work to a Developer subagent, then review what comes back un
 
 ## Git Safety And Reporting
 
-- Local task commits only when the user and repository authorize them, and only with task-owned changes. Never push, amend, squash, merge, rewrite history, or discard existing changes unless the user asks.
+- Local task commits only when the user and repository authorize them, and only with task-owned changes. Push only as the repository rules or the user allow. Never amend, squash, merge, rewrite history, or discard existing changes unless the user asks.
 - Finish with an honest summary: what works and how it was checked, what remains unverified or manual, adaptations made, the commit range if any commits were made, and open risks. Human acceptance decides when the work is done.
