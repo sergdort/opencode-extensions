@@ -14,7 +14,7 @@ Council:  <recommended, because ...|not needed, because ...>
 PRs:      <count, and the reason when it is more than one>
 Build:    <main|DeepSeek|Sonnet> - <reason>
 Then:     <the remaining steps>
-Stops:    one-way doors, disputed review findings, merge<, others>
+Stops:    one-way doors, disputed review findings, merge<, and any other step that needs the user>
 ```
 
 - The user can change any line. A change holds for the rest of the task.
@@ -26,7 +26,7 @@ Stops:    one-way doors, disputed review findings, merge<, others>
 | Size | When | Steps |
 |---|---|---|
 | Simple | About 50 lines or fewer, 3 files or fewer, one command proves it, and no one-way door | Build, checks, handoff |
-| Standard | Everything else, and any case of doubt | Build, cross-review and fixes, CI, tour, handoff |
+| Standard | Everything else, and any case of doubt | Build, cross-review and fixes, pull request, CI, tour, handoff |
 
 When simple work grows past the limit, say so in one line and continue as standard.
 
@@ -52,6 +52,8 @@ Repository rules on pull requests win over this section. Without one:
 - One agreed design is one pull request, with ordered commits.
 - Split only when a part is useful on the default branch by itself, or when the diff is too large for one good cross-review: about 3,000 changed lines.
 - When you split, cross-review each pull request before you build the next one on it.
+
+The user's "go" covers commits on your own branch, its push, and the pull request. For standard work, open or update the pull request after the cross-review fixes, because CI can need it. When the repository does not use pull requests, or forbids a step, stop at the last allowed step and say so.
 
 ### Cross-Review
 

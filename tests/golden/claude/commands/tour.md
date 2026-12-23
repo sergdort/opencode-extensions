@@ -39,7 +39,7 @@ Read the sources in this order and keep the source of each decision:
 4. Design documents and decision records that the repository keeps. Tag: `Record`.
 5. Code comments. Tag: `Comment`.
 
-A choice that the code makes and no source states is `Implicit`. Then compare the code at the head commit with the agreed design: what is missing, added, or done differently. A choice was not discussed with the user when neither the conversation nor a recorded list of agreed decisions shows it. When you find no agreed design, say so; do not rebuild one from the code.
+A choice that the code makes and no source states is `Implicit`. Then compare the code at the head commit with the agreed design: what is missing, added, or done differently. A choice was not discussed with the user when neither the conversation nor a recorded list of agreed decisions shows it. When you find no agreed design, say so; do not rebuild one from the code. Before you list an `Implicit` choice as a gap or a defect, try to disprove it: read the other side of the contract, such as the server or the reference implementation, and the current default branch.
 
 ## Select The Content
 
