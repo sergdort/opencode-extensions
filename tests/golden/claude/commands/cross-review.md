@@ -1,15 +1,14 @@
 ---
 description: Review the current change for bugs with fable-reviewer and Gemini 4 Neon through T3 Code in parallel, fix agreed findings, and re-check once
 argument-hint: "[git-base-or-range] [notes]"
-disable-model-invocation: true
 ---
 ## Claude Code Invocation And Tools
 
 Treat the text supplied with the command as its arguments. Delegate, show-program-design, and council treat their arguments as notes on the work. Review accepts a plan path or directory and an optional Git range. Cross-review accepts an optional Git base or range, followed by notes. Tour accepts an optional pull request number or URL, stack, or Git range, followed by notes. Ask if the supplied input cannot be assigned unambiguously; reject unexpected extra inputs.
 
-Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
+Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact, unless the user's instructions require it for a step. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
 
-Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/delegate` and `/delegate-deepseek` yourself for agreed work when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
+Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` yourself for agreed work when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
 Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Neon Reviewer, a T3 Code child task on `gemini-4-neon` with `thought_level` set to `high`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
 
@@ -89,4 +88,4 @@ Keep a short list in the conversation: ID, severity, and outcome (`fixed`, `disa
 
 - Agreed: `APPROVE` on the current diff from every reviewer that replied, no `blocker` or `should` open, and no concern of your own. If only one reviewer replied, say that the review used one model.
 - Not agreed: a finding is still disputed after round 2. Show both sides in two or three lines each. The user decides. The end of the rounds is not approval.
-- Do not commit or push. Report the rounds, which reviewers replied and their models and levels, what changed because of the review, the diff size before and after, and the fixed and declined findings with reasons.
+- Do not commit or push as part of this command; the user's delivery steps and the repository rules decide what follows. Report the rounds, which reviewers replied and their models and levels, what changed because of the review, the diff size before and after, and the fixed and declined findings with reasons.

@@ -49,11 +49,17 @@ export const mappings = {
 // Contrarian is a T3 Code child task on Gemini 4 Neon, not a Claude Code subagent; commands that consult it carry its role.
 const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
 const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
-// The main session may start these without the user typing them; the routing rule lives in the user's global instructions.
+// The main session may start these without the user typing them. The delivery rules (canonical/workflow/delivery.md) say when.
 const modelInvocable = new Set(["delegate"]);
 // A Developer implements the brief itself. It cannot start another agent, child task, or thread.
 const dispatchTools = "Agent, Workflow, mcp__t3-code__delegate_task, mcp__t3-code__create_threads, mcp__t3-code__t3_thread_launch";
 const claudeEntries = [
+  // Claude Code loads every file in ~/.claude/rules/ at startup.
+  {
+    "harness": "claude",
+    "output": "claude/rules/delivery.md",
+    "template": "templates/claude/rules/delivery.md.njk"
+  },
   ...[
     ["bro", "Restate the last response in plain, concise language", null],
     ["handoff", "Create repo-local handoff documents for a fresh agent", "[focus or instructions]"],
@@ -102,8 +108,7 @@ const claudeEntries = [
     "template": "templates/claude/commands/cross-review.md.njk",
     "metadata": {
       "description": "Review the current change for bugs with fable-reviewer and Gemini 4 Neon through T3 Code in parallel, fix agreed findings, and re-check once",
-      "argument-hint": "[git-base-or-range] [notes]",
-      "disable-model-invocation": true
+      "argument-hint": "[git-base-or-range] [notes]"
     },
     "context": {
       "reviewer": { "name": "Neon Reviewer", "prefix": "N" },
@@ -118,8 +123,7 @@ const claudeEntries = [
     "template": "templates/claude/commands/tour.md.njk",
     "metadata": {
       "description": "Make a phone-readable HTML tour of a pull request, a stack, or a branch for a design review: design changes, core diffs, decisions with their sources, tests, and what checked the plumbing; shown through T3 Code",
-      "argument-hint": "[pr-or-stack-or-range] [notes]",
-      "disable-model-invocation": true
+      "argument-hint": "[pr-or-stack-or-range] [notes]"
     }
   },
   {

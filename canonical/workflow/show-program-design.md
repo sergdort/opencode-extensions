@@ -22,4 +22,4 @@ Ask `oracle` or `contrarian` for an independent look only when the uncertainty o
 
 Present the program design with its supporting visuals, important choices, assumptions, and first step. Discuss consequential feedback and revise the design in the conversation. Write a note to a file only when the user asks for one; keep it lightweight, with enough text to understand the design without its visuals, and no template or identifiers.
 
-Then stop. Implementation starts only when the user asks for it, either directly or with `{{ commands.delegate }}`.
+{% if deliveryPlan %}End the design with the delivery plan from your delivery rules. Then stop. Implementation starts when the user agrees: their "go" starts the build and the other steps of the plan. Do not ask them to type a command.{% else %}Then stop. Implementation starts only when the user asks for it, either directly or with `{{ commands.delegate }}`.{% endif %}

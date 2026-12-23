@@ -264,11 +264,15 @@ test('Claude Code links agents, commands, shared skills and optional Librarian; 
   symlink(path.join(root, 'claude/agents/developer.md'), legacyDeveloper);
   const foreign = path.join(dir, 'commands/decompose.md');
   symlink(path.join(base, 'foreign/decompose.md'), foreign);
+  const userRule = path.join(dir, 'rules/plannotator-inbox.md');
+  put(userRule, 'user rule\n');
   generateAndLink(root, { harness: 'claude' }, env, quiet);
+  assert.equal(fs.lstatSync(userRule).isFile(), true);
+  assert.equal(fs.readFileSync(userRule, 'utf8'), 'user rule\n');
   for (const destination of retiredLinks) assert.equal(fs.lstatSync(destination, { throwIfNoEntry: false }), undefined);
   assert.equal(fs.readlinkSync(foreign), path.join(base, 'foreign/decompose.md'));
   assert.equal(fs.readlinkSync(legacyDeveloper), path.join(root, 'generated/current/claude/agents/developer.md'));
-  for (const name of ['agents/oracle.md', 'agents/developer.md', 'commands/delegate.md', 'commands/review-work.md', 'second-opinions.md']) {
+  for (const name of ['agents/oracle.md', 'agents/developer.md', 'commands/delegate.md', 'commands/review-work.md', 'second-opinions.md', 'rules/delivery.md']) {
     assert.equal(fs.readlinkSync(path.join(dir, name)), path.join(root, 'generated/current/claude', name));
   }
   for (const name of ['show-me', 'grill-me-architecture']) {

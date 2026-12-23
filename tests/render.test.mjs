@@ -26,6 +26,7 @@ const expectedNames = [
   'claude/commands/cross-review.md',
   'claude/commands/delegate-deepseek.md',
   'claude/commands/tour.md',
+  'claude/rules/delivery.md',
   'claude/agents/fable-reviewer.md',
 ].sort();
 
@@ -64,6 +65,15 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.ok(files[name].includes(`\`${next}\``), harness);
     assert.doesNotMatch(files[name], /Architect|plan\.md/);
   }
+  // Only Claude Code continues from the design on the user's "go"; the others wait for a request.
+  assert.match(files['claude/commands/show-program-design.md'], /End the design with the delivery plan/);
+  assert.doesNotMatch(files['claude/commands/show-program-design.md'], /either directly or with `\/delegate`/);
+  for (const name of ['opencode/commands/show-program-design.md', 'codex/skills/show-program-design/SKILL.md']) {
+    assert.match(files[name], /only when the user asks for it/);
+    assert.doesNotMatch(files[name], /delivery plan/);
+  }
+  assert.match(files['claude/rules/delivery.md'], /^## Delivery\n/);
+  assert.match(files['claude/rules/delivery.md'], /If another agent gave you a brief, ignore this file/);
   assert.equal(frontmatter(files['opencode/commands/show-program-design.md']).agent, undefined);
   assert.match(files['codex/skills/delegate/SKILL.md'], /leave Plan mode/);
   assert.match(files['codex/skills/delegate/SKILL.md'], /Dispatch `developer`/);
@@ -81,10 +91,10 @@ test('complete native inventory, deterministic rendering and policy invariants',
   for (const tool of ['Agent', 'Workflow', 'mcp__t3-code__delegate_task', 'mcp__t3-code__create_threads', 'mcp__t3-code__t3_thread_launch']) {
     assert.ok(claudeAgents.developer.disallowedTools.split(', ').includes(tool), tool);
   }
-  // Only the delegate commands may start without the user typing them.
+  // Only the commands of the delivery steps may start without the user typing them.
   assert.deepEqual(Object.keys(files).filter(n => n.startsWith('claude/commands/')
     && frontmatter(files[n])['disable-model-invocation'] !== true).sort(),
-  ['claude/commands/delegate-deepseek.md', 'claude/commands/delegate.md']);
+  ['claude/commands/cross-review.md', 'claude/commands/delegate-deepseek.md', 'claude/commands/delegate.md', 'claude/commands/tour.md']);
   assert.deepEqual(Object.fromEntries(Object.entries(claudeAgents).map(([n, m]) => [n, [m.model, m.effort]])), {
     'developer': ['claude-sonnet-5-6', 'high'],
     'oracle': ['claude-fable-5-2', 'high'],
@@ -109,7 +119,6 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.match(text, /You are Contrarian/);
   }
   const cross = files['claude/commands/cross-review.md'];
-  assert.equal(frontmatter(cross)['disable-model-invocation'], true);
   assert.match(cross, /`fable-reviewer`: dispatch it with the brief/);
   assert.match(cross, /model `gemini-4-neon`, and options `\{ "thought_level": "high" \}`/);
   assert.match(cross, /You are Neon Reviewer/);
@@ -119,7 +128,6 @@ test('complete native inventory, deterministic rendering and policy invariants',
   assert.match(cross, /Do not commit or push/);
   {
     const tour = files['claude/commands/tour.md'];
-    assert.equal(frontmatter(tour)['disable-model-invocation'], true);
     assert.match(tour, /Do not change the working tree, the index, branches, the pull request/);
     assert.match(tour, /at most about 150 changed lines/);
     assert.match(tour, /Always consequential, even at one line: saved data/);

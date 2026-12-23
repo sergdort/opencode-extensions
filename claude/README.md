@@ -12,7 +12,7 @@ Subagents (`~/.claude/agents/`):
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 
-Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/delegate` and `/delegate-deepseek`, which the main session can also start. See [Automatic Routing](#automatic-routing):
+Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour`, which the main session can also start. See [Automatic Routing](#automatic-routing):
 
 | Command | Purpose |
 |---|---|
@@ -28,6 +28,8 @@ Commands (`~/.claude/commands/`). They run in the main session. Only the user ca
 
 Contrarian (adversarial challenge to one decision) is not a subagent. It is a T3 Code child task on Gemini 4 Neon with `thought_level` `xhigh`. See [Run Contrarian in T3 Code](#run-contrarian-in-t3-code).
 
+Rules (`~/.claude/rules/delivery.md`): the delivery workflow. Claude Code loads it at startup, so it needs no import line. See [Change The Workflow](#change-the-workflow).
+
 Policy (`~/.claude/second-opinions.md`): the optional second-opinions policy for the main session. See [Second Opinions Without Asking](#second-opinions-without-asking).
 
 Shared skills (`~/.claude/skills/`): `show-me` and `grill-me-architecture`. `grill-me-architecture` runs only when you ask for it.
@@ -36,9 +38,25 @@ Optional (`--with-librarian`): the independent `github-librarian` agent and `/gi
 
 ## Automatic Routing
 
-The main session can start `/delegate` and `/delegate-deepseek` itself. When to do that is the user's choice, so the rule is not in this package. Put it in `~/.claude/CLAUDE.md`, and say that it applies to the main session only: subagents load that file too.
+After you agree the work, the main session runs the delivery steps without more commands from you. It routes the build, and it starts `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` itself. The delivery rules say when. Merge, deploy, and one-way doors still need you.
+
+The rules are for the main session only. Subagents load `~/.claude/rules/` too, so the first lines of the file tell an agent with a brief to ignore it. If your `~/.claude/CLAUDE.md` has its own routing rule, remove it, so that the two do not differ.
+
+OpenCode and Codex stay manual.
 
 `developer` cannot delegate again. Its `disallowedTools` blocks `Agent`, `Workflow`, and the T3 Code tools that start child tasks or threads. The DeepSeek Developer has the same rule in its role text, and the `second-opinions` OpenCode plugin blocks its tools when the brief has the `[delegated-developer]` line. Without the plugin, only the role text applies. See the [plugin README](../opencode/plugins/second-opinions/README.md#delegated-sessions).
+
+## Change The Workflow
+
+The delivery workflow is one file: [`canonical/workflow/delivery.md`](../canonical/workflow/delivery.md). From this checkout:
+
+1. Edit `canonical/workflow/delivery.md`.
+2. Run `npm run snapshots:update`, and read `git diff -- tests/golden`.
+3. Run `npm test`.
+4. Run `npm run generate`. This changes the installed files at once.
+5. Restart Claude Code.
+
+The first install, and each new or renamed file, also needs `./claude/link-global.sh` to create the link.
 
 ## Second Opinions Without Asking
 
@@ -54,7 +72,7 @@ In T3 Code, put this in Providers -> Claude -> Launch arguments. For the CLI, ad
 
 ## Non-Goals
 
-- No orchestrator agent, tickets, required plan file, decomposition stage, or approval gate. The workflow is the same as for OpenCode and Codex.
+- No orchestrator agent, tickets, required plan file, or decomposition stage. The commands are the same as for OpenCode and Codex; the delivery rules that run them without you are Claude Code only.
 - No plugins, hooks, settings edits, or hidden state. The helper only links named files.
 - No tool lists or permission rules, except that `developer` cannot start other agents. Every subagent gets all other tools, including skills and MCP tools. Prompts set the boundaries: Developers make task-owned local commits when authorized and never push or rewrite history; Oracle, Contrarian, and the review agents do not change your work and may use a scratch worktree for experiments.
 
@@ -68,7 +86,7 @@ npm ci
 ./claude/link-global.sh
 ```
 
-The helper regenerates all payloads, then links the files above into `~/.claude` (override with `CLAUDE_CONFIG_DIR`). Add `--with-librarian` for the optional Librarian. Regular-file conflicts need `--force`. Directories and foreign links are never replaced.
+The helper regenerates all payloads, then links the files above into `~/.claude` (override with `CLAUDE_CONFIG_DIR`). It links only its own file into `~/.claude/rules/` and keeps your other rules. Add `--with-librarian` for the optional Librarian. Regular-file conflicts need `--force`. Directories and foreign links are never replaced.
 
 Restart Claude Code after installation and after each rerun. Rerun the helper after you pull updates or edit `canonical/`, `templates/`, or `scripts/manifest.mjs`.
 
@@ -158,4 +176,4 @@ Old copies of `developer.md`, `oracle.md`, or `handoff.md` are regular-file conf
 
 ## Uninstall
 
-Remove the named links in `~/.claude/agents/`, `~/.claude/commands/`, and `~/.claude/skills/`, and `~/.claude/second-opinions.md`, that point into this checkout. Remove the `--append-system-prompt-file` argument if you added it. Keep unrelated files.
+Remove the named links in `~/.claude/agents/`, `~/.claude/commands/`, and `~/.claude/skills/` that point into this checkout. Also remove `~/.claude/rules/delivery.md` and `~/.claude/second-opinions.md` if they point into it. Remove the `--append-system-prompt-file` argument if you added it. Keep unrelated files.

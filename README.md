@@ -23,6 +23,18 @@ tlh/                   unchanged additive prompt package
 
 Edit `canonical/` for shared behavior. Edit `templates/` or `scripts/manifest.mjs` for native metadata, role names, models, and input mapping. Never edit generated output or install golden fixtures.
 
+## Change The Workflow
+
+The delivery workflow for Claude Code is one file: [`canonical/workflow/delivery.md`](canonical/workflow/delivery.md). It sets the delivery plan, the build routing, pull requests, review, the tour, and the handoff.
+
+1. Edit `canonical/workflow/delivery.md`.
+2. Run `npm run snapshots:update`, and read `git diff -- tests/golden`.
+3. Run `npm test`.
+4. Run `npm run generate`. This changes the installed files at once.
+5. Restart Claude Code.
+
+The first install, and each new or renamed file, also needs `./claude/link-global.sh` to create the link. OpenCode and Codex do not read this file.
+
 ## Install
 
 Requires Node.js 22 or newer and npm. Run from this checkout:
@@ -51,7 +63,7 @@ You can copy selected files from `generated/current/` instead. These files are s
 
 ## Shared Workflow
 
-Use the harness's normal agent (`build` in OpenCode, the main thread in Codex and Claude Code) for conversation, prototypes, and direct building. The packages add subagents and a few manual entry points around that:
+Use the harness's normal agent (`build` in OpenCode, the main thread in Codex and Claude Code) for conversation, prototypes, and direct building. The packages add subagents and a few entry points around that. In OpenCode and Codex, you start each one. In Claude Code, the main session also starts some of them, as the [delivery workflow](#change-the-workflow) says:
 
 | Purpose | OpenCode | Codex | Claude Code |
 |---|---|---|---|
@@ -66,7 +78,7 @@ Use the harness's normal agent (`build` in OpenCode, the main thread in Codex an
 | Handoff | `/handoff` | `$handoff` | `/handoff` |
 | Independent implementation review | Optional `/review-work` via `review` | `$review-work` via `oracle` | `/review-work` via `oracle` |
 
-Delegation dispatches the Developer, inspects the diff instead of trusting a delegated claim, and resumes the same Developer for corrections. Oracle and Contrarian are independent reviewers used when uncertainty or impact justifies them, through delegation or directly. Program design uses `show-me` to present the approach, architecture, and important interfaces, then stops; implementation starts when you ask, directly or through delegation. `grill-me-architecture` runs at the user's request. There is no orchestrator agent, required plan file, template, tickets, or decomposition stage. Final human acceptance remains required, and repository and user restrictions remain authoritative.
+Delegation dispatches the Developer, inspects the diff instead of trusting a delegated claim, and resumes the same Developer for corrections. Oracle and Contrarian are independent reviewers used when uncertainty or impact justifies them, through delegation or directly. Program design uses `show-me` to present the approach, architecture, and important interfaces, then stops. In OpenCode and Codex, implementation starts when you ask, directly or through delegation. In Claude Code, the design ends with the delivery plan, and your "go" starts the build and the other steps. `grill-me-architecture` runs at the user's request. There is no orchestrator agent, required plan file, template, tickets, or decomposition stage. Final human acceptance remains required, and repository and user restrictions remain authoritative.
 
 ## Rationale
 
