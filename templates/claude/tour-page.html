@@ -57,7 +57,8 @@
   ul.tests li[data-change="modified"]::before { content: "~"; color: var(--warning, #f08c00); }
   ul.tests li[data-change="removed"]::before { content: "-"; color: var(--destructive, #e03131); }
   ul.tests li[data-change="removed"] code { text-decoration: line-through; }
-  details.skipped ul { padding-left: 1.1rem; }
+  #design ul, #plumbing ul { padding-left: 1.1rem; }
+  #design li, #plumbing li { margin: .2rem 0; }
 </style>
 </head>
 <body>
@@ -72,6 +73,7 @@
     In flowcharts, mark nodes with ":::added" or ":::removed"; the page defines both classes.
   - Decision: <details class="decision"><summary><span class="tag">SOURCE</span>Title</summary> ... </details>.
     SOURCE is Conversation, PR, Commit, Record, or Comment. Use <span class="tag implicit">Implicit</span> when no source states it.
+  - Meta line: link each pull request of a stack. Without a pull request, write OWNER/REPO and the branch name.
   - Callout: <aside class="callout"><p>...</p></aside> for a record that disagrees with the code, or a risk.
   - Tests: <p class="path">path</p><ul class="tests"><li data-change="added|modified|removed"><code>name</code> plain words</li></ul>.
 -->
@@ -84,6 +86,18 @@
     <p class="kicker">Look at</p>
     <ul>
       <li><a href="#SECTION_ID">...</a></li>
+    </ul>
+  </section>
+
+  <section id="design">
+    <h2>Design changes</h2>
+    <p class="kicker">Different from the agreed design</p>
+    <ul>
+      <li><a href="#SECTION_ID">...</a> ...</li>
+    </ul>
+    <p class="kicker">Not discussed with you</p>
+    <ul>
+      <li><a href="#SECTION_ID">...</a> ...</li>
     </ul>
   </section>
 
@@ -118,10 +132,11 @@
     </ul>
   </section>
 
-  <section id="skipped">
-    <details class="skipped"><summary>Not shown: N files</summary>
-      <ul><li>...</li></ul>
-    </details>
+  <section id="plumbing">
+    <h2>Plumbing, and what checked it</h2>
+    <ul>
+      <li>GROUP: TEST_NAME, cross-review, or not checked.</li>
+    </ul>
   </section>
 </main>
 <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
@@ -130,9 +145,9 @@
   let shown = 0;
   for (const figure of document.querySelectorAll('figure.diff')) {
     const source = figure.querySelector('script[type="text/x-diff"]');
-    if (!source) { console.error('pr-tour: diff without source', figure.dataset.path); continue; }
+    if (!source) { console.error('tour: diff without source', figure.dataset.path); continue; }
     const first = (figure.dataset.line ?? '').trim();
-    if (!/^[1-9]\d*$/.test(first)) console.error('pr-tour: bad data-line', figure.dataset.path, first);
+    if (!/^[1-9]\d*$/.test(first)) console.error('tour: bad data-line', figure.dataset.path, first);
     let line = Number(first);
     const caption = document.createElement('figcaption');
     caption.textContent = `${figure.dataset.path}:${line}`;
@@ -145,33 +160,31 @@
       if (raw.startsWith('@@')) {
         const [, start, text = ''] = raw.match(/^@@\s+([1-9]\d*)(?:\s+(.*))?$/) ?? [];
         if (start) line = Number(start);
-        else console.error('pr-tour: gap needs "@@ <head line> text"', figure.dataset.path, raw);
+        else console.error('tour: gap needs "@@ <head line> text"', figure.dataset.path, raw);
         row.className = 'diff-line gap';
         cell('n', ''); cell('m', '\u22ee'); cell('c', text);
       } else {
         const mark = raw[0] ?? ' ';
-        if (!'+- '.includes(mark)) console.error('pr-tour: line needs +, -, or space', figure.dataset.path, raw);
+        if (!'+- '.includes(mark)) console.error('tour: line needs +, -, or space', figure.dataset.path, raw);
         row.className = 'diff-line' + (mark === '+' ? ' add' : mark === '-' ? ' del' : '');
         cell('n', mark === '-' ? '' : String(line++));
         cell('m', mark === ' ' ? '' : mark);
         cell('c', raw.slice(1));
-        shown++;
+        if (mark !== ' ') shown++;
       }
       body.append(row);
     }
     source.replaceWith(caption, body);
   }
-  shown += document.querySelectorAll('ul.tests li').length;
   const total = (document.querySelector('main')?.dataset.changed ?? '').trim();
   if (/^[1-9]\d*$/.test(total)) {
     const changed = Number(total);
-    const percent = Math.round(shown / changed * 1000) / 10;
     const budget = document.querySelector('.budget');
-    if (budget) budget.textContent = `shows ${shown} of ${changed.toLocaleString('en')} changed lines (${percent}%)`;
-    console.log(`pr-tour: shown ${shown} of ${changed} (${percent}%)`);
-    if (changed >= 100 && shown * 5 > changed) console.warn('pr-tour: over the 20% budget');
+    if (budget) budget.textContent = `shows ${shown} of ${changed.toLocaleString('en')} changed lines`;
+    console.log(`tour: shown ${shown} of ${changed}`);
+    if (shown > 150) console.warn('tour: over the 150-line budget');
   } else {
-    console.error('pr-tour: bad data-changed', total);
+    console.error('tour: bad data-changed', total);
   }
 
   const charts = [...document.querySelectorAll('script[type="text/x-mermaid"]')].map(source => {
@@ -229,9 +242,9 @@
         },
       });
       await mermaid.run({ nodes: charts });
-      console.log(`pr-tour: drew ${charts.length} charts`);
+      console.log(`tour: drew ${charts.length} charts`);
     } catch (error) {
-      console.error('pr-tour: mermaid failed', error?.str ?? error?.message ?? String(error));
+      console.error('tour: mermaid failed', error?.str ?? error?.message ?? String(error));
     }
   }
 </script>

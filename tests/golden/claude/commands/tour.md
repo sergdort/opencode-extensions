@@ -1,17 +1,17 @@
 ---
-description: "Make a phone-readable HTML tour of a pull request: TL;DR, core diffs, decisions with their sources, tests, and a Mermaid chart where it helps; shown through T3 Code"
-argument-hint: "[pr-number-or-url] [notes]"
+description: "Make a phone-readable HTML tour of a pull request, a stack, or a branch for a design review: design changes, core diffs, decisions with their sources, tests, and what checked the plumbing; shown through T3 Code"
+argument-hint: "[pr-or-stack-or-range] [notes]"
 disable-model-invocation: true
 ---
 ## Claude Code Invocation And Tools
 
-Treat the text supplied with the command as its arguments. Delegate, show-program-design, and council treat their arguments as notes on the work. Review accepts a plan path or directory and an optional Git range. Cross-review accepts an optional Git base or range, followed by notes. Pr-tour accepts an optional pull request number or URL, followed by notes. Ask if the supplied input cannot be assigned unambiguously; reject unexpected extra inputs.
+Treat the text supplied with the command as its arguments. Delegate, show-program-design, and council treat their arguments as notes on the work. Review accepts a plan path or directory and an optional Git range. Cross-review accepts an optional Git base or range, followed by notes. Tour accepts an optional pull request number or URL, stack, or Git range, followed by notes. Ask if the supplied input cannot be assigned unambiguously; reject unexpected extra inputs.
 
 Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
 
 Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/delegate` and `/delegate-deepseek` yourself for agreed work when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
-Make one HTML page that tours a pull request for its author, and show it in this T3 Code thread so the user can read it on a phone. The page puts the core contracts, behavior, and decisions first, and sums up the plumbing in one list. It is not a review: report a defect you find, but do not fix it here.
+Make one HTML page that tours a change for its author, and show it in this T3 Code thread so the user can read it on a phone. The user reviews the design, not the whole diff. Show the consequential implementation. Trust the plumbing and say what checked it. This is not a review: report a defect you find, but do not fix it here.
 
 `$ARGUMENTS`
 
@@ -21,55 +21,59 @@ Make one HTML page that tours a pull request for its author, and show it in this
 - The page needs the T3 Code tools `html_preview` and `html_render`. If they are not available, write the page, give its path, and say that it shows only in T3 Code.
 - Do not publish the page anywhere else unless the user asks.
 
-## Find The Pull Request
+## Find The Change
 
-1. Use the pull request number or URL from the arguments. Otherwise use the pull request for the current branch: `gh pr view --json number`. If there is none, stop and ask.
-2. Get the facts: `gh pr view <pr> --json number,title,url,body,baseRefName,headRefOid,additions,deletions,changedFiles,files,commits`.
-3. Get the diff: `gh pr diff <pr>`.
-4. Read code at the head commit, not in the working tree: `git show <headRefOid>:<path>`. If the commit is missing, run `git fetch origin <headRefOid>` or `git fetch origin pull/<number>/head`. Read enough of each changed file to explain it correctly.
+1. Take the scope from the arguments:
+   - A pull request: `gh pr view <pr> --json number,title,url,body,baseRefName,headRefOid,additions,deletions,changedFiles,files,commits` and `gh pr diff <pr>`.
+   - A whole stack: one tour over the combined diff, from the merge base of the bottom pull request with its base branch to the head of the top one. Read each pull request description.
+   - A commit range: the diff and the commits of that range.
+   - No argument: the work of the current branch since `git merge-base HEAD origin/<default-branch>`, after `git fetch origin`. It needs no pull request.
+2. Read code at the head commit, not in the working tree: `git show <head>:<path>`. If the commit is missing, fetch it. Read enough of each changed file to explain it correctly. The tour does not include uncommitted changes: say so in the reply when the work has some.
 
-## Find The Decisions
+## Find The Agreed Design And The Decisions
 
 Read the sources in this order and keep the source of each decision:
 
-1. This conversation, when the pull request was made in this thread: agreed designs, council results, review findings, and the user's choices. Tag: `Conversation`.
+1. This conversation: the agreed design, the delivery plan, council results, review findings, and the user's choices. Tag: `Conversation`.
 2. The pull request description. Tag: `PR`.
 3. Commit messages. Tag: `Commit`.
-4. Decision records that the repository keeps, such as ADRs or a decision log. Tag: `Record`.
+4. Design documents and decision records that the repository keeps. Tag: `Record`.
 5. Code comments. Tag: `Comment`.
 
-A choice that the code makes and no source states is `Implicit`. A `Comment` or `Implicit` decision was probably not agreed with the user, so link it under "Look at".
-
-If a record disagrees with the code, put a callout next to the code. State what the record says and what the code does. Do not decide which one is correct.
+A choice that the code makes and no source states is `Implicit`. Then compare the code at the head commit with the agreed design: what is missing, added, or done differently. A choice was not discussed with the user when neither the conversation nor a recorded list of agreed decisions shows it. When you find no agreed design, say so; do not rebuild one from the code.
 
 ## Select The Content
 
-- Core: new or changed contracts (types, protocols, public functions, schemas, routes), rules that change behavior, changes to how data flows, and risky code such as concurrency, persistence, migration, security, and deletion.
-- Plumbing: call sites that pass a new argument, renames, moves, previews, fixtures, generated files, and strings. Do not show it. Sum it up in the "Not shown" list, one line for each group.
-- Budget: the shown diff lines plus the test names must be at most 20% of the additions plus deletions. For a pull request with fewer than 100 changed lines, show what the core needs. Show only the changed lines and the context that explains them. Cut the rest with a gap line or a comment such as `// ...`.
-- Remove import lines, unchanged signatures that the reader does not need, and repeated code. Keep code lines short; the page is about 360px wide on a phone.
+- Consequential: new or changed contracts (types, protocols, public functions, schemas, routes), rules that change behavior, changes to how data flows, and risky code.
+- Always consequential, even at one line: saved data and stored formats, migrations, purchases and entitlements, deletion, concurrency, security, and public API that shipped clients use.
+- Plumbing: call sites that pass a new argument, renames, moves, previews, fixtures, generated files, and strings. Do not show its code. Group it, and name what checked each group: a test, cross-review, or "not checked". Name a check only when you have evidence that it ran and covers the group.
+- Budget: show at most about 150 changed lines in total, for one pull request or a whole stack. Fewer is better. Go over only for code that is always consequential.
+- Show only the changed lines and the context that explains them. Cut the rest with a gap line or a comment such as `// ...`. Remove import lines, unchanged signatures that the reader does not need, and repeated code. Keep code lines short; the page is about 360px wide on a phone.
 
 ## Order The Page
 
 1. Title and meta line.
-2. TL;DR box. One "Before:" sentence and one "Now:" sentence, in plain words. Then "Look at": one to three links to the sections that need the user's attention, with the reason, such as an implicit decision, a record that disagrees, or a risk.
-3. "How it fits together": one Mermaid chart, only when the pull request adds parts or changes how they connect. Use `flowchart TD`, at most about eight nodes, and short labels. Mark new nodes `:::added` and removed nodes `:::removed`. Show "Before" and "Now" charts only when the old flow is needed to understand the new one. Skip the chart for a simple change.
-4. One section for each core part, contract first, then the code that uses it. Each section has one or two sentences, the diff, and the decisions placed next to the code that they shape. A decision has a closed card with "Why:" and "Trade-off:".
-5. "Tests": the tests that the pull request adds, changes, or removes, grouped by file. Use the exact test names. Check each added or changed name with `git grep` at the head commit, and each removed name at the base commit. Add plain words only when the name does not say what the test proves. If the pull request has no tests for a core part, say so.
-6. "Not shown": a closed list of the plumbing.
+2. TL;DR box. One "Before:" sentence and one "Now:" sentence, in plain words. Then "Look at": one to three links to the sections that need the user's attention, with the reason.
+3. "Design changes": the differences from the agreed design, then the choices that nobody discussed with the user, each with a link to its code. Write "none" for an empty list. When you found no agreed design, say that in place of the differences. Put a record that disagrees with the code here: state what the record says and what the code does, and do not decide which one is correct.
+4. "How it fits together": one Mermaid chart, only when the change adds parts or changes how they connect. Chart labels are small on a phone: use `flowchart TD`, few nodes, and short labels. Mark new nodes `:::added` and removed nodes `:::removed`. Show "Before" and "Now" charts only when the old flow is needed to understand the new one.
+5. One section for each core part, contract first, then the code that uses it. Each section has one or two sentences, the diff, and the decisions placed next to the code that they shape. A decision has a closed card with "Why:" and "Trade-off:".
+6. "Tests": the tests that the change adds, changes, or removes, grouped by file. Use the exact test names. Check each added or changed name with `git grep` at the head commit, and each removed name at the base commit. Add plain words only when the name does not say what the test proves. If a core part has no test, say so.
+7. "Plumbing": the grouped list, visible, with what checked each group.
 
 ## Write
 
 - Use short sentences in active voice and the words of the codebase. Explain why, not only what. Do not praise the change.
-- Copy the page shell below to `${TMPDIR:-/tmp}/pr-tour/<owner>-<repo>-<number>.html`. Replace every capitalized placeholder. Keep only the components that the page uses, and delete the component comment.
+- Copy the page shell below to `${TMPDIR:-/tmp}/tour/<repo>-<scope>.html`, where the scope is the pull request number, `stack-<top number>`, or the branch name with `-` for `/`. Replace every capitalized placeholder. Keep only the components that the page uses, and delete the component comment.
 - Put code in the `text/x-diff` and `text/x-mermaid` script tags without HTML escaping. Write `<\/script` for `</script` and `<\!--` for `<!--`; the shell restores them.
 
 ## Check And Show
 
-1. Run `html_preview` with the file path and width 390. Read the console and look at the image.
-2. Fix every `pr-tour:` error, a warning that the page is over budget, a chart that did not draw, and text that is cut off or hard to read.
-3. Run `html_render` with the file path, the title `PR #<number> tour`, and the height `contentHeight`, at most 2000. Content after that height scrolls inside the frame.
-4. In the reply, link the pull request and give the page path. Name each implicit decision, record that disagrees with the code, and defect, in one line each. Do not repeat the page.
+1. Run `html_preview` with the file path at width 728, then at width 390. Read the console and look at both images.
+2. Fix every `tour:` error, a budget warning that the content does not justify, a chart that did not draw, and text that is cut off or hard to read.
+3. Run `html_render` with the file path, the title `Tour: <scope>`, and the height `contentHeight` of the 390 preview, at most 2000. Content after that height scrolls inside the frame.
+4. In the reply, give the absolute path of the HTML file and link each pull request. Name each design difference, undiscussed choice, and defect, in one line each. Do not repeat the page.
+
+Open the page in Plannotator only when the user asks to annotate it: run `plannotator annotate <file.html> --gate --json` in the background, because it blocks until the user finishes.
 
 When the user asks to cut, add, or explain something, edit the same file, check it, and show it again.
 
@@ -135,7 +139,8 @@ When the user asks to cut, add, or explain something, edit the same file, check 
   ul.tests li[data-change="modified"]::before { content: "~"; color: var(--warning, #f08c00); }
   ul.tests li[data-change="removed"]::before { content: "-"; color: var(--destructive, #e03131); }
   ul.tests li[data-change="removed"] code { text-decoration: line-through; }
-  details.skipped ul { padding-left: 1.1rem; }
+  #design ul, #plumbing ul { padding-left: 1.1rem; }
+  #design li, #plumbing li { margin: .2rem 0; }
 </style>
 </head>
 <body>
@@ -150,6 +155,7 @@ When the user asks to cut, add, or explain something, edit the same file, check 
     In flowcharts, mark nodes with ":::added" or ":::removed"; the page defines both classes.
   - Decision: <details class="decision"><summary><span class="tag">SOURCE</span>Title</summary> ... </details>.
     SOURCE is Conversation, PR, Commit, Record, or Comment. Use <span class="tag implicit">Implicit</span> when no source states it.
+  - Meta line: link each pull request of a stack. Without a pull request, write OWNER/REPO and the branch name.
   - Callout: <aside class="callout"><p>...</p></aside> for a record that disagrees with the code, or a risk.
   - Tests: <p class="path">path</p><ul class="tests"><li data-change="added|modified|removed"><code>name</code> plain words</li></ul>.
 -->
@@ -162,6 +168,18 @@ When the user asks to cut, add, or explain something, edit the same file, check 
     <p class="kicker">Look at</p>
     <ul>
       <li><a href="#SECTION_ID">...</a></li>
+    </ul>
+  </section>
+
+  <section id="design">
+    <h2>Design changes</h2>
+    <p class="kicker">Different from the agreed design</p>
+    <ul>
+      <li><a href="#SECTION_ID">...</a> ...</li>
+    </ul>
+    <p class="kicker">Not discussed with you</p>
+    <ul>
+      <li><a href="#SECTION_ID">...</a> ...</li>
     </ul>
   </section>
 
@@ -196,10 +214,11 @@ When the user asks to cut, add, or explain something, edit the same file, check 
     </ul>
   </section>
 
-  <section id="skipped">
-    <details class="skipped"><summary>Not shown: N files</summary>
-      <ul><li>...</li></ul>
-    </details>
+  <section id="plumbing">
+    <h2>Plumbing, and what checked it</h2>
+    <ul>
+      <li>GROUP: TEST_NAME, cross-review, or not checked.</li>
+    </ul>
   </section>
 </main>
 <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
@@ -208,9 +227,9 @@ When the user asks to cut, add, or explain something, edit the same file, check 
   let shown = 0;
   for (const figure of document.querySelectorAll('figure.diff')) {
     const source = figure.querySelector('script[type="text/x-diff"]');
-    if (!source) { console.error('pr-tour: diff without source', figure.dataset.path); continue; }
+    if (!source) { console.error('tour: diff without source', figure.dataset.path); continue; }
     const first = (figure.dataset.line ?? '').trim();
-    if (!/^[1-9]\d*$/.test(first)) console.error('pr-tour: bad data-line', figure.dataset.path, first);
+    if (!/^[1-9]\d*$/.test(first)) console.error('tour: bad data-line', figure.dataset.path, first);
     let line = Number(first);
     const caption = document.createElement('figcaption');
     caption.textContent = `${figure.dataset.path}:${line}`;
@@ -223,33 +242,31 @@ When the user asks to cut, add, or explain something, edit the same file, check 
       if (raw.startsWith('@@')) {
         const [, start, text = ''] = raw.match(/^@@\s+([1-9]\d*)(?:\s+(.*))?$/) ?? [];
         if (start) line = Number(start);
-        else console.error('pr-tour: gap needs "@@ <head line> text"', figure.dataset.path, raw);
+        else console.error('tour: gap needs "@@ <head line> text"', figure.dataset.path, raw);
         row.className = 'diff-line gap';
         cell('n', ''); cell('m', '\u22ee'); cell('c', text);
       } else {
         const mark = raw[0] ?? ' ';
-        if (!'+- '.includes(mark)) console.error('pr-tour: line needs +, -, or space', figure.dataset.path, raw);
+        if (!'+- '.includes(mark)) console.error('tour: line needs +, -, or space', figure.dataset.path, raw);
         row.className = 'diff-line' + (mark === '+' ? ' add' : mark === '-' ? ' del' : '');
         cell('n', mark === '-' ? '' : String(line++));
         cell('m', mark === ' ' ? '' : mark);
         cell('c', raw.slice(1));
-        shown++;
+        if (mark !== ' ') shown++;
       }
       body.append(row);
     }
     source.replaceWith(caption, body);
   }
-  shown += document.querySelectorAll('ul.tests li').length;
   const total = (document.querySelector('main')?.dataset.changed ?? '').trim();
   if (/^[1-9]\d*$/.test(total)) {
     const changed = Number(total);
-    const percent = Math.round(shown / changed * 1000) / 10;
     const budget = document.querySelector('.budget');
-    if (budget) budget.textContent = `shows ${shown} of ${changed.toLocaleString('en')} changed lines (${percent}%)`;
-    console.log(`pr-tour: shown ${shown} of ${changed} (${percent}%)`);
-    if (changed >= 100 && shown * 5 > changed) console.warn('pr-tour: over the 20% budget');
+    if (budget) budget.textContent = `shows ${shown} of ${changed.toLocaleString('en')} changed lines`;
+    console.log(`tour: shown ${shown} of ${changed}`);
+    if (shown > 150) console.warn('tour: over the 150-line budget');
   } else {
-    console.error('pr-tour: bad data-changed', total);
+    console.error('tour: bad data-changed', total);
   }
 
   const charts = [...document.querySelectorAll('script[type="text/x-mermaid"]')].map(source => {
@@ -307,9 +324,9 @@ When the user asks to cut, add, or explain something, edit the same file, check 
         },
       });
       await mermaid.run({ nodes: charts });
-      console.log(`pr-tour: drew ${charts.length} charts`);
+      console.log(`tour: drew ${charts.length} charts`);
     } catch (error) {
-      console.error('pr-tour: mermaid failed', error?.str ?? error?.message ?? String(error));
+      console.error('tour: mermaid failed', error?.str ?? error?.message ?? String(error));
     }
   }
 </script>
