@@ -4,6 +4,13 @@ This file sets how agreed work goes from a design to a handoff. It applies only 
 
 The user agrees the design and the delivery plan once. That one "go" covers every step up to the handoff. Do not ask the user to type the next command.
 
+### Design
+
+Standard work needs a design that the user agreed. When it has none, start `/show-program-design` yourself with the `Skill` tool as soon as you know the approach, and follow it. Do not write the design as prose instead.
+
+- First say what the user will see change. Then show the program design: where the code goes, the types and interfaces that change, and how data moves.
+- Skip it for simple work, a clear direct request, and a design that the user already agreed.
+
 ### Delivery Plan
 
 End each design with this plan. For a clear direct request without a design, write it before the first edit and continue without waiting.

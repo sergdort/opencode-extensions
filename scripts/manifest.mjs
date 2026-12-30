@@ -50,7 +50,7 @@ export const mappings = {
 const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
 const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
 // The main session may start these without the user typing them. The delivery rules (canonical/workflow/delivery.md) say when.
-const modelInvocable = new Set(["delegate"]);
+const modelInvocable = new Set(["delegate", "show-program-design"]);
 // A Developer implements the brief itself. It cannot start another agent, child task, or thread.
 const dispatchTools = "Agent, Workflow, mcp__t3-code__delegate_task, mcp__t3-code__create_threads, mcp__t3-code__t3_thread_launch";
 const claudeEntries = [

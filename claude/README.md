@@ -12,7 +12,7 @@ Subagents (`~/.claude/agents/`):
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
 
-Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour`, which the main session can also start. See [Automatic Routing](#automatic-routing):
+Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/show-program-design`, `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour`, which the main session can also start. See [Automatic Routing](#automatic-routing):
 
 | Command | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ Optional (`--with-librarian`): the independent `github-librarian` agent and `/gi
 
 ## Automatic Routing
 
-After you agree the work, the main session runs the delivery steps without more commands from you. It routes the build, and it starts `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` itself. The delivery rules say when. Merge, deploy, and one-way doors still need you.
+When work needs a design, the main session starts `/show-program-design` itself. After you agree the work, it runs the delivery steps without more commands from you. It routes the build, and it starts `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` itself. The delivery rules say when. Merge, deploy, and one-way doors still need you.
 
 The rules are for the main session only. Subagents load `~/.claude/rules/` too, so the first lines of the file tell an agent with a brief to ignore it. If your `~/.claude/CLAUDE.md` has its own routing rule, remove it, so that the two do not differ.
 

@@ -91,10 +91,10 @@ test('complete native inventory, deterministic rendering and policy invariants',
   for (const tool of ['Agent', 'Workflow', 'mcp__t3-code__delegate_task', 'mcp__t3-code__create_threads', 'mcp__t3-code__t3_thread_launch']) {
     assert.ok(claudeAgents.developer.disallowedTools.split(', ').includes(tool), tool);
   }
-  // Only the commands of the delivery steps may start without the user typing them.
+  // Only the design command and the commands of the delivery steps may start without the user typing them.
   assert.deepEqual(Object.keys(files).filter(n => n.startsWith('claude/commands/')
     && frontmatter(files[n])['disable-model-invocation'] !== true).sort(),
-  ['claude/commands/cross-review.md', 'claude/commands/delegate-deepseek.md', 'claude/commands/delegate.md', 'claude/commands/tour.md']);
+  ['claude/commands/cross-review.md', 'claude/commands/delegate-deepseek.md', 'claude/commands/delegate.md', 'claude/commands/show-program-design.md', 'claude/commands/tour.md']);
   assert.deepEqual(Object.fromEntries(Object.entries(claudeAgents).map(([n, m]) => [n, [m.model, m.effort]])), {
     'developer': ['claude-sonnet-5-6', 'high'],
     'oracle': ['claude-fable-5-2', 'high'],
