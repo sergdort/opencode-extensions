@@ -1,6 +1,6 @@
 ---
 name: fable-reviewer
-description: Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Fable beside a Gemini 4 Neon reviewer. Use only through /cross-review or when the user asks for a Fable review; not for design review.
+description: Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Fable beside a GPT-6.3 Astra reviewer. Use only through /cross-review or when the user asks for a Fable review; not for design review.
 model: claude-fable-5-2
 effort: high
 ---

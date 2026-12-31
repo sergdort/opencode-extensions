@@ -20,12 +20,12 @@ Skip when the edit is mechanical, the answer is in the code, or the user decline
 
 ## Start Contrarian
 
-In Claude Code, `contrarian` is not a subagent. It is a T3 Code child task on `gemini-4-neon` with `thought_level` set to `xhigh`.
+In Claude Code, `contrarian` is not a subagent. It is a T3 Code child task on `gpt-6.3-astra` with `reasoningEffort` set to `xhigh`.
 
 - It needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Contrarian runs only in T3 Code, and continue without it.
-- Call `orchestrator_capabilities` once, with `search` set to `gemini-4-neon`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gemini-4-neon` with `thought_level` `xhigh` and can run child tasks. If none does, report it, and continue without Contrarian.
+- Call `orchestrator_capabilities` once, with `search` set to `gpt-6.3-astra`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gpt-6.3-astra` with `reasoningEffort` `xhigh` and can run child tasks. If none does, report it, and continue without Contrarian.
 - Do not substitute another provider, model, level, agent, or your own review for a missing Contrarian.
-- Start it with `delegate_task`. Set `target` to that provider instance, model `gemini-4-neon`, and options `{ "thought_level": "xhigh" }`. Set `isolation` to `shared`, so it reads your working tree. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by your brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs.
+- Start it with `delegate_task`. Set `target` to that provider instance, model `gpt-6.3-astra`, and options `{ "reasoningEffort": "xhigh" }`. Set `isolation` to `shared`, so it reads your working tree. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by your brief. The child has no installed agent and no conversation history, so the task carries the role and all the context it needs.
 - To consult it beside `oracle`, dispatch both in the same message. Follow the `next` guidance that `delegate_task` returns and do not poll. The `oracle` reply comes back in the same turn; the Contrarian reply arrives later and wakes the session. Judge only after both reply or fail. A timeout, an error, or an empty reply is a failed consult, not agreement.
 - For a follow-up, start a new `delegate_task` with the same target, the role, and an updated brief. Do not send a follow-up message to the earlier thread.
 
