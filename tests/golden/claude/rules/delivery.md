@@ -33,7 +33,7 @@ Stops:    one-way doors, disputed review findings, merge<, and any other step th
 | Size | When | Steps |
 |---|---|---|
 | Simple | About 50 lines or fewer, 3 files or fewer, one command proves it, and no one-way door | Build, checks, handoff |
-| Standard | Everything else, and any case of doubt | Build, cross-review and fixes, pull request, CI, tour, handoff |
+| Standard | Everything else, and any case of doubt | Build, cross-review and fixes, pull request, CI, handoff |
 
 When simple work grows past the limit, say so in one line and continue as standard.
 
@@ -70,7 +70,7 @@ Run one Astra child task at a time, for any role: a cross-review, a Contrarian, 
 
 ### Tour
 
-For standard work, start `/tour` yourself after CI passes, so the page shows the final code. It shows in the T3 Code thread. Open the page in Plannotator only when the user asks to annotate it.
+`/tour` runs only when the user types it. Do not start it, put it in the delivery plan, or make a page like it yourself.
 
 ### Handoff
 

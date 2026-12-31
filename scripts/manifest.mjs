@@ -123,7 +123,8 @@ const claudeEntries = [
     "template": "templates/claude/commands/tour.md.njk",
     "metadata": {
       "description": "Make a phone-readable HTML tour of a pull request, a stack, or a branch for a design review: design changes, core diffs, decisions with their sources, tests, and what checked the plumbing; shown through T3 Code",
-      "argument-hint": "[pr-or-stack-or-range] [notes]"
+      "argument-hint": "[pr-or-stack-or-range] [notes]",
+      "disable-model-invocation": true
     }
   },
   {

@@ -25,7 +25,7 @@ Edit `canonical/` for shared behavior. Edit `templates/` or `scripts/manifest.mj
 
 ## Change The Workflow
 
-The delivery workflow for Claude Code is one file: [`canonical/workflow/delivery.md`](canonical/workflow/delivery.md). It sets the delivery plan, the build routing, pull requests, review, the tour, and the handoff.
+The delivery workflow for Claude Code is one file: [`canonical/workflow/delivery.md`](canonical/workflow/delivery.md). It sets the delivery plan, the build routing, pull requests, review, and the handoff.
 
 1. Edit `canonical/workflow/delivery.md`.
 2. Run `npm run snapshots:update`, and read `git diff -- tests/golden`.
