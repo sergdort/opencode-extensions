@@ -12,7 +12,7 @@ Subagents (`~/.claude/agents/`):
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
 | `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a GPT-6.3 Astra reviewer |
 
-Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/show-program-design`, `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour`, which the main session can also start. See [Automatic Routing](#automatic-routing):
+Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/show-program-design`, `/delegate`, `/delegate-deepseek`, and `/cross-review`, which the main session can also start. See [Automatic Routing](#automatic-routing):
 
 | Command | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ Optional (`--with-librarian`): the independent `github-librarian` agent and `/gi
 
 ## Automatic Routing
 
-When work needs a design, the main session starts `/show-program-design` itself. After you agree the work, it runs the delivery steps without more commands from you. It routes the build, and it starts `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` itself. The delivery rules say when. Merge, deploy, and one-way doors still need you.
+When work needs a design, the main session starts `/show-program-design` itself. After you agree the work, it runs the delivery steps without more commands from you. It routes the build, and it starts `/delegate`, `/delegate-deepseek`, and `/cross-review` itself. The delivery rules say when. Merge, deploy, and one-way doors still need you.
 
 The rules are for the main session only. Subagents load `~/.claude/rules/` too, so the first lines of the file tell an agent with a brief to ignore it. If your `~/.claude/CLAUDE.md` has its own routing rule, remove it, so that the two do not differ.
 
@@ -115,7 +115,7 @@ If T3 Code or the DeepSeek model is not available, the command reports it and st
 
 ## Review A Design With /tour
 
-`/tour` makes one HTML page that tours a change, and shows it in the T3 Code thread. The T3 Code mobile app shows it too. Use it to review the design, not the whole diff. Run it in the thread that made the change, so the page can use the agreed design and the decisions from the conversation.
+`/tour` makes one HTML page that tours a change, and shows it in the T3 Code thread. The T3 Code mobile app shows it too, in light and dark mode. It runs only when you type it. Use it to review the design, not the whole diff. Run it in the thread that made the change, so the page can use the agreed design and the decisions from the conversation.
 
 The scope is a pull request, a whole stack (one tour of the combined diff), or a commit range. With no argument, the scope is the work of the current branch since its merge base with the default branch, with or without a pull request.
 

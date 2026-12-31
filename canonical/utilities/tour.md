@@ -55,7 +55,7 @@ A choice that the code makes and no source states is `Implicit`. Then compare th
 
 ## Check And Show
 
-1. Run `html_preview` with the file path at width 728, then at width 390. Read the console and look at both images.
+1. Run `html_preview` with the file path at width 728 with `appearance` `light`, then at width 390 with `appearance` `dark`. Read the console and look at both images.
 2. Fix every `tour:` error, a budget warning that the content does not justify, a chart that did not draw, and text that is cut off or hard to read.
 3. Run `html_render` with the file path, the title `Tour: <scope>`, and the height `contentHeight` of the 390 preview, at most 2000. Content after that height scrolls inside the frame.
 4. In the reply, give the absolute path of the HTML file and link each pull request. Name each design difference, undiscussed choice, and defect, in one line each. Do not repeat the page.
