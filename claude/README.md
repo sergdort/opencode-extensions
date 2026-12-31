@@ -20,7 +20,7 @@ Commands (`~/.claude/commands/`). They run in the main session. Only the user ca
 | `/delegate [notes]` | Dispatch a Developer, review the diff in this session, direct corrections |
 | `/delegate-deepseek [notes]` | Same as `/delegate`, but the Developer is DeepSeek V4.1 Flash 1214 (`variant` `high`) on OpenCode Go through T3 Code. See [Run /delegate-deepseek in T3 Code](#run-delegate-deepseek-in-t3-code) |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
-| `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a GPT-6.3 Astra reviewer (`reasoningEffort` `xhigh`) in parallel, fix agreed findings, and re-check once; Astra runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
+| `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a GPT-6.3 Astra reviewer (`reasoningEffort` `xhigh`) in parallel, fix agreed findings, and re-check once with `fable-reviewer` alone; Astra runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
 | `/tour [pr-or-stack-or-range] [notes]` | Make a phone-readable HTML tour of a change for a design review and show it in the T3 Code thread. See [Review a design with /tour](#review-a-design-with-tour) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
 | `/bro` | Restate the last reply in plain language |
@@ -99,7 +99,7 @@ Restart Claude Code after installation and after each rerun. Rerun the helper af
 - Checkout: the shared checkout, so the reviewer reads uncommitted and untracked files. Do not edit those files while the review runs.
 - Brief: the command sends the correctness reviewer role with the brief, because the child has no installed agent.
 
-Round 2 resumes `fable-reviewer` and starts a new Astra child task with the open findings. If T3 Code or the Astra model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
+Astra runs in round 1 only. Round 2 resumes `fable-reviewer` alone, with the open findings of both reviewers. If `fable-reviewer` did not reply in round 1, there is no round 2, and the command reports the fixes as not re-checked. The main session runs one Astra child task at a time, because parallel tasks can use up the provider's usage limit before any of them replies. If T3 Code or the Astra model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
 
 ## Run /delegate-deepseek in T3 Code
 

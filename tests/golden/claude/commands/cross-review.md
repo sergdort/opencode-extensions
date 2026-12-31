@@ -1,5 +1,5 @@
 ---
-description: Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once
+description: Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once with fable-reviewer
 argument-hint: "[git-base-or-range] [notes]"
 ---
 ## Claude Code Invocation And Tools
@@ -10,7 +10,7 @@ Use the installed `developer` and `oracle` subagents when their stated purpose f
 
 Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/show-program-design`, `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` yourself when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
-Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Astra Reviewer, a T3 Code child task on `gpt-6.3-astra` with `reasoningEffort` set to `xhigh`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
+Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Astra Reviewer, a T3 Code child task on `gpt-6.3-astra` with `reasoningEffort` set to `xhigh`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Astra Reviewer runs in round 1 only; `fable-reviewer` alone does the re-check. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
 
 `$ARGUMENTS`
 
@@ -19,6 +19,7 @@ Run a correctness review loop on the current change with two independent reviewe
 - Astra Reviewer needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Astra Reviewer runs only in T3 Code, and continue with `fable-reviewer` alone.
 - Call `orchestrator_capabilities` once, with `search` set to `gpt-6.3-astra`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gpt-6.3-astra` and can run child tasks. If no provider offers that model with `reasoningEffort` `xhigh`, report it, and continue with `fable-reviewer` alone.
 - Do not substitute another provider, model, level, agent, or a main-session review for a missing reviewer.
+- Start one Astra Reviewer for the whole change. Do not split the change over several Astra tasks, and do not start it while another `gpt-6.3-astra` child task of this session runs: wait for that task to finish, then dispatch both reviewers. Parallel tasks can use up the provider's usage limit before any of them replies.
 
 ## Scope
 
@@ -81,11 +82,13 @@ Keep a short list in the conversation: ID, severity, and outcome (`fixed`, `disa
 
 - Two rounds in total: round 1 is the full review, round 2 is the check. Run more rounds only when the user asks.
 - Start round 2 only when you fixed or disputed a `blocker` or `should`, or changed behavior code after round 1. Skip it when every reviewer that replied approved or returned only nits, or when you changed only comments, docs, or formatting.
-- Run each reviewer that replied in round 1 again, in parallel. Resume `fable-reviewer` when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Start Astra Reviewer with a new `delegate_task`, the same target, and the round 1 task. Do not send a follow-up message to the round 1 thread.
-- Send each reviewer the merged finding list with outcomes and evidence, the same base diff, and the change since round 1. Ask each to check only the open IDs, including the other reviewer's, and the changed code.
+- Run `fable-reviewer` alone. Resume it when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Do not start Astra Reviewer again or send a message to its round 1 thread, unless the user asks.
+- Send it the merged finding list with outcomes and evidence, the same base diff, and the change since round 1. Ask it to check only the open IDs, including Astra Reviewer's, and the changed code.
+- If `fable-reviewer` did not reply in round 1, skip round 2. In that case, or when it fails in round 2, check the fixes yourself.
 
 ## Finish
 
-- Agreed: `APPROVE` on the current diff from every reviewer that replied, no `blocker` or `should` open, and no concern of your own. If only one reviewer replied, say that the review used one model.
-- Not agreed: a finding is still disputed after round 2. Show both sides in two or three lines each. The user decides. The end of the rounds is not approval.
+- Agreed: no `blocker` or `should` open, no concern of your own, and `APPROVE` from `fable-reviewer` in round 2. When round 2 was skipped because it was not needed, `APPROVE` or only nits from every reviewer that replied in round 1. If only one reviewer replied, say that the review used one model.
+- Not re-checked: you fixed a `blocker` or `should`, and `fable-reviewer` did not check the fix. This is not agreement. Say so in the report.
+- Not agreed: a finding is still disputed after the last round. Show both sides in two or three lines each. The user decides. The end of the rounds is not approval.
 - Do not commit or push as part of this command; the user's delivery steps and the repository rules decide what follows. Report the rounds, which reviewers replied and their models and levels, what changed because of the review, the diff size before and after, and the fixed and declined findings with reasons.

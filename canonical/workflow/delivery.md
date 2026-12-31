@@ -66,6 +66,8 @@ The user's "go" covers commits on your own branch, its push, and the pull reques
 
 For standard work, start `/cross-review` yourself when the build and its checks are done, before the final CI run. The user approved its Fable reviewer for this step. Fix the findings you agree with. Stop for the user only when a finding is still disputed after the last round.
 
+Run one Astra child task at a time, for any role: a cross-review, a Contrarian, or a review with your own brief. Do not split a review into a parallel batch of Astra tasks. They share one usage limit, and a batch can use it up before any task replies. An Astra task can run beside `fable-reviewer` or `oracle`.
+
 ### Tour
 
 For standard work, start `/tour` yourself after CI passes, so the page shows the final code. It shows in the T3 Code thread. Open the page in Plannotator only when the user asks to annotate it.
