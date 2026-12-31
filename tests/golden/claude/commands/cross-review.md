@@ -1,23 +1,23 @@
 ---
-description: Review the current change for bugs with fable-reviewer and Gemini 4 Neon through T3 Code in parallel, fix agreed findings, and re-check once
+description: Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once
 argument-hint: "[git-base-or-range] [notes]"
 ---
 ## Claude Code Invocation And Tools
 
 Treat the text supplied with the command as its arguments. Delegate, show-program-design, and council treat their arguments as notes on the work. Review accepts a plan path or directory and an optional Git range. Cross-review accepts an optional Git base or range, followed by notes. Tour accepts an optional pull request number or URL, stack, or Git range, followed by notes. Ask if the supplied input cannot be assigned unambiguously; reject unexpected extra inputs.
 
-Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task on Gemini 4 Neon, not a subagent; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact, unless the user's instructions require it for a step. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
+Use the installed `developer` and `oracle` subagents when their stated purpose fits. `contrarian` is a T3 Code child task; commands that consult it say how to start it. Use `fable-reviewer` only for `/cross-review`, or when the user asks for a Fable review. Independent review is optional and based on uncertainty and impact, unless the user's instructions require it for a step. Use the built-in `Explore` subagent for discovery. Dispatch subagents with the `Agent` tool. Resume the same agent for corrections when the session supports it, for example with a follow-up message to its agent ID; otherwise start a fresh Developer with the current diff and the open findings. Follow current tool schemas, not remembered parameter names. A missing or unreachable subagent blocks only the dispatch that needs it: report it and do not substitute another role.
 
 Subagents have full tool access; their prompts, not permissions, set Git boundaries. Repository and explicit user restrictions remain authoritative. You may start `/show-program-design`, `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour` yourself when the user's instructions route work to them. Do not automatically invoke any other workflow command; ask the user to invoke it.
 
-Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Neon Reviewer, a T3 Code child task on `gemini-4-neon` with `thought_level` set to `high`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
+Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Astra Reviewer, a T3 Code child task on `gpt-6.3-astra` with `reasoningEffort` set to `xhigh`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
 
 `$ARGUMENTS`
 
 ## Requirements
 
-- Neon Reviewer needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Neon Reviewer runs only in T3 Code, and continue with `fable-reviewer` alone.
-- Call `orchestrator_capabilities` once, with `search` set to `gemini-4-neon`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gemini-4-neon` and can run child tasks. If no provider offers that model with `thought_level` `high`, report it, and continue with `fable-reviewer` alone.
+- Astra Reviewer needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Astra Reviewer runs only in T3 Code, and continue with `fable-reviewer` alone.
+- Call `orchestrator_capabilities` once, with `search` set to `gpt-6.3-astra`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `gpt-6.3-astra` and can run child tasks. If no provider offers that model with `reasoningEffort` `xhigh`, report it, and continue with `fable-reviewer` alone.
 - Do not substitute another provider, model, level, agent, or a main-session review for a missing reviewer.
 
 ## Scope
@@ -40,10 +40,10 @@ See: git diff <base> [-- <paths>]; git status --short (read untracked files).
 ```
 
 - `fable-reviewer`: dispatch it with the brief.
-- Neon Reviewer: dispatch it with `delegate_task`. Set `target` to the provider instance from `orchestrator_capabilities`, model `gemini-4-neon`, and options `{ "thought_level": "high" }`. Set `isolation` to `shared`, so the reviewer reads your working tree; a worktree leaves uncommitted changes out. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent, so the task carries the role.
+- Astra Reviewer: dispatch it with `delegate_task`. Set `target` to the provider instance from `orchestrator_capabilities`, model `gpt-6.3-astra`, and options `{ "reasoningEffort": "xhigh" }`. Set `isolation` to `shared`, so the reviewer reads your working tree; a worktree leaves uncommitted changes out. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent, so the task carries the role.
 
 ````
-You are Neon Reviewer, a correctness reviewer for one code change.
+You are Astra Reviewer, a correctness reviewer for one code change.
 
 - Do not change the caller's work: do not edit, stage, commit, push, comment on pull requests, or start subagents. To confirm a bug, you may run tests, or use a scratch Git worktree or temporary directory that you remove when you finish.
 - Review only the change in the brief. Read the full diff, the untracked files, and the surrounding code and callers before you report.
@@ -59,17 +59,17 @@ Reply in this format:
 
 ```
 VERDICT: APPROVE or CHANGES
-N1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+A1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
 ```
 ````
 
-- Do not edit the scoped files while the reviews run. Wait for both replies. For Neon Reviewer, follow the `next` guidance that `delegate_task` returns and do not poll. A timeout, an error, or an empty reply is not approval.
+- Do not edit the scoped files while the reviews run. Wait for both replies. For Astra Reviewer, follow the `next` guidance that `delegate_task` returns and do not poll. A timeout, an error, or an empty reply is not approval.
 - When both reviewers finish or fail, run `git status --short` again. If a reviewer changed the working tree, report it. Do not keep or revert those changes without asking.
 - If one reviewer is missing or fails, or its reply has no `VERDICT` line, report it and continue with the other. If both fail, report it and stop.
 
 ## Answer Findings
 
-Merge findings that describe the same defect into one entry that keeps both IDs, such as `F2/N1`. Agreement between reviewers is not proof, and a finding from one reviewer is not weaker for that. Check each finding and its severity against the code yourself. Another path, a rare case, or a small cost is a nit, whatever its label.
+Merge findings that describe the same defect into one entry that keeps both IDs, such as `F2/A1`. Agreement between reviewers is not proof, and a finding from one reviewer is not weaker for that. Check each finding and its severity against the code yourself. Another path, a rare case, or a small cost is a nit, whatever its label.
 
 - Agree: make the smallest fix. Prefer to delete or narrow code over a new lock, cache, helper, or option. Add one focused test that fails without the fix only when the intent needs it.
 - Disagree: say why, with evidence such as `file:line`, a test, or command output.
@@ -81,7 +81,7 @@ Keep a short list in the conversation: ID, severity, and outcome (`fixed`, `disa
 
 - Two rounds in total: round 1 is the full review, round 2 is the check. Run more rounds only when the user asks.
 - Start round 2 only when you fixed or disputed a `blocker` or `should`, or changed behavior code after round 1. Skip it when every reviewer that replied approved or returned only nits, or when you changed only comments, docs, or formatting.
-- Run each reviewer that replied in round 1 again, in parallel. Resume `fable-reviewer` when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Start Neon Reviewer with a new `delegate_task`, the same target, and the round 1 task. Do not send a follow-up message to the round 1 thread.
+- Run each reviewer that replied in round 1 again, in parallel. Resume `fable-reviewer` when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Start Astra Reviewer with a new `delegate_task`, the same target, and the round 1 task. Do not send a follow-up message to the round 1 thread.
 - Send each reviewer the merged finding list with outcomes and evidence, the same base diff, and the change since round 1. Ask each to check only the open IDs, including the other reviewer's, and the changed code.
 
 ## Finish

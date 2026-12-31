@@ -46,8 +46,8 @@ export const mappings = {
 
 
 // Claude Code subagents send `model` verbatim.
-// Contrarian is a T3 Code child task on Gemini 4 Neon, not a Claude Code subagent; commands that consult it carry its role.
-const contrarian = { "model": "gemini-4-neon", "option": "thought_level", "level": "xhigh" };
+// Contrarian is a T3 Code child task on GPT-6.3 Astra, not a Claude Code subagent; commands that consult it carry its role.
+const contrarian = { "model": "gpt-6.3-astra", "option": "reasoningEffort", "level": "xhigh" };
 const consultsContrarian = new Set(["delegate", "show-program-design", "council"]);
 // The main session may start these without the user typing them. The delivery rules (canonical/workflow/delivery.md) say when.
 const modelInvocable = new Set(["delegate", "show-program-design"]);
@@ -101,20 +101,20 @@ const claudeEntries = [
     },
     "required": ["deepseek", "contrarian"]
   },
-  // Neon Reviewer is a T3 Code child task, not a Claude Code subagent, so the command carries its role and target.
+  // Astra Reviewer is a T3 Code child task, not a Claude Code subagent, so the command carries its role and target.
   {
     "harness": "claude",
     "output": "claude/commands/cross-review.md",
     "template": "templates/claude/commands/cross-review.md.njk",
     "metadata": {
-      "description": "Review the current change for bugs with fable-reviewer and Gemini 4 Neon through T3 Code in parallel, fix agreed findings, and re-check once",
+      "description": "Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once",
       "argument-hint": "[git-base-or-range] [notes]"
     },
     "context": {
-      "reviewer": { "name": "Neon Reviewer", "prefix": "N" },
-      "neon": { "model": "gemini-4-neon", "option": "thought_level", "level": "high" }
+      "reviewer": { "name": "Astra Reviewer", "prefix": "A" },
+      "astra": { "model": "gpt-6.3-astra", "option": "reasoningEffort", "level": "xhigh" }
     },
-    "required": ["reviewer", "neon"]
+    "required": ["reviewer", "astra"]
   },
   // Claude Code only: the page shows through T3 Code's html_render, and the command carries its page shell.
   {
@@ -157,7 +157,7 @@ const claudeEntries = [
     "template": "templates/claude/agents/fable-reviewer.md.njk",
     "metadata": {
       "name": "fable-reviewer",
-      "description": "Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Fable beside a Gemini 4 Neon reviewer. Use only through /cross-review or when the user asks for a Fable review; not for design review.",
+      "description": "Correctness review of one code change for bugs, edge cases, broken callers, and mismatch with intent. Runs on Fable beside a GPT-6.3 Astra reviewer. Use only through /cross-review or when the user asks for a Fable review; not for design review.",
       "model": "claude-fable-5-2",
       "effort": "high"
     },

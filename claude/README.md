@@ -10,7 +10,7 @@ Subagents (`~/.claude/agents/`):
 |---|---|---|---|
 | `developer` | `claude-sonnet-5-6` | `high` | Product code |
 | `oracle` | `claude-fable-5-2` | `high` | Second opinion |
-| `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a Gemini 4 Neon reviewer |
+| `fable-reviewer` | `claude-fable-5-2` | `high` | Correctness review for `/cross-review`, in parallel with a GPT-6.3 Astra reviewer |
 
 Commands (`~/.claude/commands/`). They run in the main session. Only the user can start them, except `/show-program-design`, `/delegate`, `/delegate-deepseek`, `/cross-review`, and `/tour`, which the main session can also start. See [Automatic Routing](#automatic-routing):
 
@@ -20,13 +20,13 @@ Commands (`~/.claude/commands/`). They run in the main session. Only the user ca
 | `/delegate [notes]` | Dispatch a Developer, review the diff in this session, direct corrections |
 | `/delegate-deepseek [notes]` | Same as `/delegate`, but the Developer is DeepSeek V4.1 Flash 1214 (`variant` `high`) on OpenCode Go through T3 Code. See [Run /delegate-deepseek in T3 Code](#run-delegate-deepseek-in-t3-code) |
 | `/council [question or notes]` | Ask `oracle` and `contrarian` in parallel with one neutral brief, then judge their views |
-| `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a Gemini 4 Neon reviewer (`thought_level` `high`) in parallel, fix agreed findings, and re-check once; Neon runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
+| `/cross-review [git-base-or-range] [notes]` | Review the current change for bugs with `fable-reviewer` and a GPT-6.3 Astra reviewer (`reasoningEffort` `xhigh`) in parallel, fix agreed findings, and re-check once; Astra runs through T3 Code. See [Run /cross-review in T3 Code](#run-cross-review-in-t3-code) |
 | `/tour [pr-or-stack-or-range] [notes]` | Make a phone-readable HTML tour of a change for a design review and show it in the T3 Code thread. See [Review a design with /tour](#review-a-design-with-tour) |
 | `/review-work [plan-path-or-directory] [git-range]` | Optional independent review by `oracle` |
 | `/bro` | Restate the last reply in plain language |
 | `/handoff [focus]` | Write repo-local handoff documents |
 
-Contrarian (adversarial challenge to one decision) is not a subagent. It is a T3 Code child task on Gemini 4 Neon with `thought_level` `xhigh`. See [Run Contrarian in T3 Code](#run-contrarian-in-t3-code).
+Contrarian (adversarial challenge to one decision) is not a subagent. It is a T3 Code child task on GPT-6.3 Astra with `reasoningEffort` `xhigh`. See [Run Contrarian in T3 Code](#run-contrarian-in-t3-code).
 
 Rules (`~/.claude/rules/delivery.md`): the delivery workflow. Claude Code loads it at startup, so it needs no import line. See [Change The Workflow](#change-the-workflow).
 
@@ -92,14 +92,14 @@ Restart Claude Code after installation and after each rerun. Rerun the helper af
 
 ## Run /cross-review in T3 Code
 
-`/cross-review` runs two reviewers from different vendors in parallel. `fable-reviewer` is a Claude Code subagent. Neon Reviewer is a T3 Code child task: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code:
+`/cross-review` runs two reviewers from different vendors in parallel. `fable-reviewer` is a Claude Code subagent. Astra Reviewer is a T3 Code child task: the main session starts it with T3 Code's `delegate_task` tool, so it needs T3 Code:
 
-- Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
-- Options: `thought_level` `high`.
+- Provider: the T3 Code provider that lists `gpt-6.3-astra`, such as Codex. Enable it and log in to it in T3 Code.
+- Options: `reasoningEffort` `xhigh`.
 - Checkout: the shared checkout, so the reviewer reads uncommitted and untracked files. Do not edit those files while the review runs.
 - Brief: the command sends the correctness reviewer role with the brief, because the child has no installed agent.
 
-Round 2 resumes `fable-reviewer` and starts a new Neon child task with the open findings. If T3 Code or the Neon model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
+Round 2 resumes `fable-reviewer` and starts a new Astra child task with the open findings. If T3 Code or the Astra model is not available, the command reports it and continues with `fable-reviewer` alone. It does not substitute another model.
 
 ## Run /delegate-deepseek in T3 Code
 
@@ -134,22 +134,20 @@ The page shows at most about 150 changed lines. Saved data, stored formats, migr
 
 ## Run Contrarian In T3 Code
 
-`/council`, `/delegate`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code:
+`/council`, `/delegate`, `/delegate-deepseek`, `/show-program-design`, and the second-opinions policy start Contrarian with T3 Code's `delegate_task` tool. It needs T3 Code:
 
-- Provider: the T3 Code provider that lists `gemini-4-neon`, such as Antigravity. Enable it and log in to it in T3 Code.
-- Options: `thought_level` `xhigh`.
+- Provider: the T3 Code provider that lists `gpt-6.3-astra`, such as Codex. Enable it and log in to it in T3 Code.
+- Options: `reasoningEffort` `xhigh`.
 - Checkout: the shared checkout, so Contrarian reads uncommitted files.
 - Brief: the caller sends the Contrarian role with the brief, because the child has no installed agent. A follow-up starts a new child task.
 
-If T3 Code or the Neon model is not available, the caller reports it and continues without Contrarian. It does not substitute another model.
-
-Use Gemini only through the Antigravity runtime, as T3 Code does. Do not route it through CLIProxyAPI. The [Antigravity terms](https://antigravity.google/terms/) forbid the use of Antigravity OAuth tokens in third-party software and the use of the harness as a raw model proxy. They allow calls to it as a subagent from another harness.
+If T3 Code or the Astra model is not available, the caller reports it and continues without Contrarian. It does not substitute another model.
 
 The helper removes the old `~/.claude/agents/contrarian.md` link when it points into this checkout.
 
 ## Model And Effort Defaults
 
-Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. The `/cross-review` entry and the `contrarian` constant keep their Neon model and `thought_level` in the same file. The `/delegate-deepseek` entry keeps its DeepSeek model and `variant`.
+Model IDs live in `scripts/manifest.mjs`. Claude Code sends the `model` value to the API unchanged. Both `/cross-review` and Contrarian use Astra with `reasoningEffort` set to `xhigh`. The `/delegate-deepseek` entry keeps its DeepSeek model and `variant`.
 
 - Claude agents use Claude Code's `effort` field.
 - Run the main session on Opus. Fable runs only in short `oracle` and `fable-reviewer` bursts.

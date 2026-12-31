@@ -120,10 +120,10 @@ test('complete native inventory, deterministic rendering and policy invariants',
   }
   const cross = files['claude/commands/cross-review.md'];
   assert.match(cross, /`fable-reviewer`: dispatch it with the brief/);
-  assert.match(cross, /model `gemini-4-neon`, and options `\{ "thought_level": "high" \}`/);
-  assert.match(cross, /You are Neon Reviewer/);
-  assert.match(cross, /\nN1 \[blocker\|should\|nit\]/);
-  assert.match(cross, /Start Neon Reviewer with a new `delegate_task`/);
+  assert.match(cross, /model `gpt-6.3-astra`, and options `\{ "reasoningEffort": "xhigh" \}`/);
+  assert.match(cross, /You are Astra Reviewer/);
+  assert.match(cross, /\nA1 \[blocker\|should\|nit\]/);
+  assert.match(cross, /Start Astra Reviewer with a new `delegate_task`/);
   assert.match(cross, /Do not substitute another provider, model, level/);
   assert.match(cross, /Do not commit or push/);
   {
@@ -161,9 +161,9 @@ test('complete native inventory, deterministic rendering and policy invariants',
     assert.match(files[name], /One round by default/);
   }
   for (const name of ['claude/commands/council.md', 'claude/commands/delegate.md',
-    'claude/commands/show-program-design.md', 'claude/second-opinions.md']) {
+    'claude/commands/delegate-deepseek.md', 'claude/commands/show-program-design.md', 'claude/second-opinions.md']) {
     assert.match(files[name], /`contrarian` is not a subagent/);
-    assert.match(files[name], /model `gemini-4-neon`, and options `\{ "thought_level": "xhigh" \}`/);
+    assert.match(files[name], /model `gpt-6.3-astra`, and options `\{ "reasoningEffort": "xhigh" \}`/);
     assert.match(files[name], /You are Contrarian/);
     assert.match(files[name], /Do not substitute another provider, model, level/);
   }

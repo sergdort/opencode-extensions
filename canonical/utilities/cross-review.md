@@ -1,11 +1,11 @@
-Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Neon Reviewer, a T3 Code child task on `{{ neon.model }}` with `{{ neon.option }}` set to `{{ neon.level }}`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
+Run a correctness review loop on the current change with two independent reviewers on models from different vendors: `fable-reviewer`, a Claude Code subagent, and Astra Reviewer, a T3 Code child task on `{{ astra.model }}` with `{{ astra.option }}` set to `{{ astra.level }}`. They run the same review in parallel and find bugs and edge cases; you merge and judge their findings and make the fixes. Design and architecture review belong to `oracle` and `contrarian`, not to this command.
 
 `{{ inputs.arguments }}`
 
 ## Requirements
 
-- Neon Reviewer needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Neon Reviewer runs only in T3 Code, and continue with `fable-reviewer` alone.
-- Call `orchestrator_capabilities` once, with `search` set to `{{ neon.model }}`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `{{ neon.model }}` and can run child tasks. If no provider offers that model with `{{ neon.option }}` `{{ neon.level }}`, report it, and continue with `fable-reviewer` alone.
+- Astra Reviewer needs the T3 Code tools `orchestrator_capabilities` and `delegate_task`. If they are not available, report that Astra Reviewer runs only in T3 Code, and continue with `fable-reviewer` alone.
+- Call `orchestrator_capabilities` once, with `search` set to `{{ astra.model }}`, before the first dispatch. Without `search`, it returns a short list that can omit the model. Find the provider instance that lists `{{ astra.model }}` and can run child tasks. If no provider offers that model with `{{ astra.option }}` `{{ astra.level }}`, report it, and continue with `fable-reviewer` alone.
 - Do not substitute another provider, model, level, agent, or a main-session review for a missing reviewer.
 
 ## Scope
@@ -28,19 +28,19 @@ See: git diff <base> [-- <paths>]; git status --short (read untracked files).
 ```
 
 - `fable-reviewer`: dispatch it with the brief.
-- Neon Reviewer: dispatch it with `delegate_task`. Set `target` to the provider instance from `orchestrator_capabilities`, model `{{ neon.model }}`, and options `{ "{{ neon.option }}": "{{ neon.level }}" }`. Set `isolation` to `shared`, so the reviewer reads your working tree; a worktree leaves uncommitted changes out. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent, so the task carries the role.
+- Astra Reviewer: dispatch it with `delegate_task`. Set `target` to the provider instance from `orchestrator_capabilities`, model `{{ astra.model }}`, and options `{ "{{ astra.option }}": "{{ astra.level }}" }`. Set `isolation` to `shared`, so the reviewer reads your working tree; a worktree leaves uncommitted changes out. Set `role` to `review`. Do not set `runtimeMode`. Set `task` to the role below, followed by the brief. The child has no installed agent, so the task carries the role.
 
 ````
 {% include "canonical/roles/correctness-reviewer.md" -%}
 ````
 
-- Do not edit the scoped files while the reviews run. Wait for both replies. For Neon Reviewer, follow the `next` guidance that `delegate_task` returns and do not poll. A timeout, an error, or an empty reply is not approval.
+- Do not edit the scoped files while the reviews run. Wait for both replies. For Astra Reviewer, follow the `next` guidance that `delegate_task` returns and do not poll. A timeout, an error, or an empty reply is not approval.
 - When both reviewers finish or fail, run `git status --short` again. If a reviewer changed the working tree, report it. Do not keep or revert those changes without asking.
 - If one reviewer is missing or fails, or its reply has no `VERDICT` line, report it and continue with the other. If both fail, report it and stop.
 
 ## Answer Findings
 
-Merge findings that describe the same defect into one entry that keeps both IDs, such as `F2/N1`. Agreement between reviewers is not proof, and a finding from one reviewer is not weaker for that. Check each finding and its severity against the code yourself. Another path, a rare case, or a small cost is a nit, whatever its label.
+Merge findings that describe the same defect into one entry that keeps both IDs, such as `F2/A1`. Agreement between reviewers is not proof, and a finding from one reviewer is not weaker for that. Check each finding and its severity against the code yourself. Another path, a rare case, or a small cost is a nit, whatever its label.
 
 - Agree: make the smallest fix. Prefer to delete or narrow code over a new lock, cache, helper, or option. Add one focused test that fails without the fix only when the intent needs it.
 - Disagree: say why, with evidence such as `file:line`, a test, or command output.
@@ -52,7 +52,7 @@ Keep a short list in the conversation: ID, severity, and outcome (`fixed`, `disa
 
 - Two rounds in total: round 1 is the full review, round 2 is the check. Run more rounds only when the user asks.
 - Start round 2 only when you fixed or disputed a `blocker` or `should`, or changed behavior code after round 1. Skip it when every reviewer that replied approved or returned only nits, or when you changed only comments, docs, or formatting.
-- Run each reviewer that replied in round 1 again, in parallel. Resume `fable-reviewer` when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Start Neon Reviewer with a new `delegate_task`, the same target, and the round 1 task. Do not send a follow-up message to the round 1 thread.
+- Run each reviewer that replied in round 1 again, in parallel. Resume `fable-reviewer` when the harness supports it; otherwise dispatch a fresh one with the round 1 brief. Start Astra Reviewer with a new `delegate_task`, the same target, and the round 1 task. Do not send a follow-up message to the round 1 thread.
 - Send each reviewer the merged finding list with outcomes and evidence, the same base diff, and the change since round 1. Ask each to check only the open IDs, including the other reviewer's, and the changed code.
 
 ## Finish
