@@ -107,7 +107,7 @@ const claudeEntries = [
     "output": "claude/commands/cross-review.md",
     "template": "templates/claude/commands/cross-review.md.njk",
     "metadata": {
-      "description": "Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once",
+      "description": "Review the current change for bugs with fable-reviewer and GPT-6.3 Astra through T3 Code in parallel, fix agreed findings, and re-check once with fable-reviewer",
       "argument-hint": "[git-base-or-range] [notes]"
     },
     "context": {

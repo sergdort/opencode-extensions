@@ -123,7 +123,8 @@ test('complete native inventory, deterministic rendering and policy invariants',
   assert.match(cross, /model `gpt-6.3-astra`, and options `\{ "reasoningEffort": "xhigh" \}`/);
   assert.match(cross, /You are Astra Reviewer/);
   assert.match(cross, /\nA1 \[blocker\|should\|nit\]/);
-  assert.match(cross, /Start Astra Reviewer with a new `delegate_task`/);
+  assert.match(cross, /Run `fable-reviewer` alone/);
+  assert.match(cross, /Do not start Astra Reviewer again/);
   assert.match(cross, /Do not substitute another provider, model, level/);
   assert.match(cross, /Do not commit or push/);
   {
